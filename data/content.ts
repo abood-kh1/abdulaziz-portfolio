@@ -93,6 +93,14 @@ export const ui = {
   contributions: l("My contributions", "مساهماتي"),
   architecture: l("Architecture", "المعمارية"),
   moreProjects: l("More projects", "مشاريع أخرى"),
+  photos: l("photos", "صور"),
+  viewGallery: l("Open gallery", "فتح المعرض"),
+  close: l("Close", "إغلاق"),
+  next: l("Next image", "الصورة التالية"),
+  previous: l("Previous image", "الصورة السابقة"),
+  galleryEyebrow: l("Gallery", "المعرض"),
+  galleryTitle: l("Work gallery", "معرض الأعمال"),
+  gallerySub: l("Screens from the products above. Select any image to view it full size.", "لقطات من المنتجات أعلاه. اختر أي صورة لعرضها بالحجم الكامل."),
   projectsShown: l("projects shown", "مشروعاً معروضاً"),
   techCount: l("Technologies & practices", "تقنية وممارسة"),
   coreStack: l("Core stack", "التقنيات الأساسية"),
@@ -458,6 +466,7 @@ export type Project = {
   tags: string[];
   image?: string;
   imageAlt?: L;
+  gallery?: { src: string; caption: L }[];
   panel?: string[];
   github?: string;
   problem?: L;
@@ -492,7 +501,10 @@ export const projects: Project[] = [
     tags: ["Python", "FastAPI", "TypeScript", "React", "Chrome Extension APIs", "Gemini AI", "RAG", "PostgreSQL", "SQLite"],
     image: "/images/projects/siteaware-cover.png",
     imageAlt: l("SiteAware project cover", "غلاف مشروع SiteAware"),
-    github: "https://github.com/aboodtalat123/siteaware",
+    gallery: [
+      { src: "/images/projects/siteaware-cover.png", caption: l("Assistant inside a live application", "المساعد داخل تطبيق حقيقي") },
+      { src: "/images/projects/siteaware-dashboard.png", caption: l("Dashboard overview", "نظرة عامة على لوحة التحكم") },
+    ],
     problem: l(
       "Complex web applications are hard to navigate, documentation goes out of date, and generic AI assistants lack application-specific context, so they can give inaccurate navigation instructions.",
       "تطبيقات الويب المعقدة صعبة التنقل، والتوثيق يتقادم، والمساعدون العامّون يفتقرون لسياق التطبيق نفسه فيقدّمون أحياناً إرشادات غير دقيقة.",
@@ -539,6 +551,12 @@ export const projects: Project[] = [
     tags: ["C#", "ASP.NET Core Web API", "EF Core", "PostgreSQL", "SQL Server", "JWT", "SignalR", "React", "TypeScript"],
     image: "/images/projects/wesal-cover.png",
     imageAlt: l("Wesal platform cover", "غلاف منصة وصال"),
+    gallery: [
+      { src: "/images/projects/wesal-cover.png", caption: l("Home page", "الصفحة الرئيسية") },
+      { src: "/images/projects/wesal-halls.png", caption: l("Hall discovery", "استعراض القاعات") },
+      { src: "/images/projects/wesal-detail.png", caption: l("Hall details and booking", "تفاصيل القاعة والحجز") },
+      { src: "/images/projects/wesal-assistant.png", caption: l("AI wedding hall assistant", "المساعد الذكي للقاعات") },
+    ],
     problem: l(
       "Wedding hall information is scattered and booking depends on manual communication, so customers struggle to compare options and owners risk conflicting reservations.",
       "معلومات القاعات مبعثرة والحجز يعتمد على التواصل اليدوي، فيصعب على العملاء المقارنة ويتعرّض أصحاب القاعات لتعارض الحجوزات.",
@@ -572,13 +590,13 @@ export const projects: Project[] = [
     subtitle: l("AI-Powered Learning Platform", "منصة تعليمية مدعومة بالذكاء الاصطناعي"),
     categories: ["ai"],
     kicker: l("AI · EdTech", "ذكاء اصطناعي · تعليم"),
+    featured: true,
     description: l(
       "An educational platform that turns academic materials into explanations, summaries, study questions, and flashcards, so students spend less time organizing content and more time understanding it.",
       "منصة تعليمية تحوّل المواد الأكاديمية إلى شروحات وملخصات وأسئلة مراجعة وبطاقات تعليمية، ليقضي الطالب وقتاً أقل في تنظيم المحتوى وأكثر في فهمه.",
     ),
     tags: ["Python", "FastAPI", "Gemini AI", "JavaScript", "IndexedDB", "OCR", "Service Workers", "Docker"],
     panel: ["PDF · PPTX · DOCX · Images", "OCR & text extraction", "AI explanations & summaries", "Flashcards & study questions"],
-    github: "https://github.com/aboodtalat123/dr-solution",
     problem: l(
       "Academic materials are long, spread across formats, and time-consuming to summarize and organize by hand.",
       "المواد الأكاديمية طويلة وموزّعة على صيغ مختلفة، وتلخيصها وتنظيمها يدوياً يستهلك وقتاً كبيراً.",
@@ -642,6 +660,9 @@ export const projects: Project[] = [
     tags: ["C#", ".NET 8", "ASP.NET Core Web API", "EF Core", "SQLite", "JWT", "AutoMapper", "Swagger"],
     image: "/images/projects/backend-interview-pass-cover.png",
     imageAlt: l("BackendInterviewPass cover", "غلاف BackendInterviewPass"),
+    gallery: [
+      { src: "/images/projects/backend-interview-pass-cover.png", caption: l("Platform overview", "نظرة عامة على المنصة") },
+    ],
     features: [
       l("HR and job seeker accounts with role-based authentication", "حسابات للموارد البشرية والباحثين عن عمل مع مصادقة حسب الدور"),
       l("Candidate profiles and technical skills management", "ملفات المرشحين وإدارة المهارات التقنية"),
@@ -672,6 +693,14 @@ export const projects: Project[] = [
     tags: ["Full-stack", "Dashboards", "Role-based workflows", "Analytics", "Arabic-first UI"],
     image: "/images/projects/ncrp-cover.png",
     imageAlt: l("NRCP platform cover", "غلاف منصة NRCP"),
+    gallery: [
+      { src: "/images/projects/ncrp-cover.png", caption: l("Platform overview", "نظرة عامة على المنصة") },
+      { src: "/images/projects/ncrp-dashboard.png", caption: l("Institution dashboard", "لوحة تحكم المؤسسة") },
+      { src: "/images/projects/ncrp-planning.png", caption: l("Distribution planning", "تخطيط التوزيع") },
+      { src: "/images/projects/ncrp-citizen.png", caption: l("Citizen workspace", "مساحة المواطن") },
+      { src: "/images/projects/ncrp-register.png", caption: l("Citizen registration", "تسجيل المواطنين") },
+      { src: "/images/projects/ncrp-analytics.png", caption: l("Analytics and reporting", "التحليلات والتقارير") },
+    ],
     github: "https://github.com/abood-kh1/NRCP",
     problem: l(
       "Aid distribution suffers from duplication, weak coordination between institutions, unequal geographic coverage, and fragmented citizen registration.",

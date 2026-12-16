@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ChevronDown, Plus, Users } from "lucide-react";
+import { ChevronDown, Images, Plus, Users } from "lucide-react";
 import {
   moreProjects,
   projectFilters,
@@ -13,44 +13,92 @@ import {
   type Project,
 } from "@/data/content";
 import { GitHubIcon } from "./icons";
+import Lightbox, { type Shot } from "./Lightbox";
 import Reveal from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function Visual({ project, locale }: { project: Project; locale: Locale }) {
+function Visual({ project, locale, onOpen }: { project: Project; locale: Locale; onOpen: (i: number) => void }) {
   if (project.image) {
+    const gallery = project.gallery ?? [];
     return (
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-surface">
-        <Image
-          src={project.image}
-          alt={project.imageAlt ? project.imageAlt[locale] : project.name[locale]}
-          fill
-          sizes="(max-width: 1024px) 100vw, 520px"
-          className="object-cover object-top transition duration-500 group-hover:scale-[1.03]"
-        />
+      <div>
+        <button
+          type="button"
+          onClick={() => onOpen(0)}
+          aria-label={`${ui.viewGallery[locale]}: ${project.name[locale]}`}
+          className="shot aspect-[16/10] w-full"
+        >
+          <Image
+            src={project.image}
+            alt={project.imageAlt ? project.imageAlt[locale] : project.name[locale]}
+            fill
+            sizes="(max-width: 1024px) 100vw, 520px"
+            className="object-cover object-top"
+          />
+          {gallery.length > 1 ? (
+            <span className="absolute end-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+              <Images className="h-3.5 w-3.5" />
+              {gallery.length} {ui.photos[locale]}
+            </span>
+          ) : null}
+        </button>
+        {gallery.length > 1 ? (
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {gallery.slice(0, 4).map((shot, i) => (
+              <button
+                key={shot.src}
+                type="button"
+                onClick={() => onOpen(i)}
+                aria-label={shot.caption[locale]}
+                className="shot aspect-[16/10]"
+              >
+                <Image src={shot.src} alt="" fill sizes="130px" className="object-cover object-top" />
+                {i === 3 && gallery.length > 4 ? (
+                  <span className="absolute inset-0 grid place-items-center bg-black/65 text-sm font-bold text-white">
+                    +{gallery.length - 4}
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     );
   }
+  const steps = project.panel ?? [];
   return (
     <div
       dir="ltr"
-      className="bg-dots relative flex aspect-[16/10] w-full flex-col justify-center overflow-hidden rounded-xl border border-line bg-surface p-6 font-mono text-xs sm:p-8 sm:text-sm"
+      className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-surface font-mono text-xs sm:text-sm"
     >
       <div aria-hidden className="absolute -end-16 -top-16 h-48 w-48 rounded-full bg-primary/25 blur-3xl" />
-      <p className="relative font-display text-xl font-bold sm:text-2xl">{project.name.en}</p>
-      <ol className="relative mt-5 space-y-2.5">
-        {(project.panel ?? []).map((line, i) => (
-          <li key={line} className="flex items-center gap-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-primary/40 bg-tint text-[10px] text-primary-text">
+      <div className="relative flex items-center gap-1.5 border-b border-line bg-card/70 px-4 py-2.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-primary/80" />
+        <span className="h-2.5 w-2.5 rounded-full bg-primary/45" />
+        <span className="h-2.5 w-2.5 rounded-full bg-primary/20" />
+        <span className="ms-3 truncate text-[11px] text-muted">{project.name.en}</span>
+      </div>
+      <ol className="relative flex h-[calc(100%-2.6rem)] flex-col justify-center gap-2.5 p-5 sm:p-7">
+        {steps.map((line, i) => (
+          <li
+            key={line}
+            className="flex items-center gap-3 rounded-lg border border-line bg-card/60 px-3 py-2 transition duration-300 hover:translate-x-1 hover:border-primary/60 hover:bg-tint"
+          >
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-primary text-[10px] font-bold text-on-primary">
               {i + 1}
             </span>
-            <span className="text-fg/85">{line}</span>
+            <span className="text-fg/90">{line}</span>
           </li>
         ))}
       </ol>
     </div>
   );
+}
+
+function shotsOf(project: Project, locale: Locale): Shot[] {
+  return (project.gallery ?? []).map((g) => ({ src: g.src, caption: g.caption[locale], group: project.name[locale] }));
 }
 
 function DetailList({ title, items }: { title: string; items: string[] }) {
@@ -69,7 +117,17 @@ function DetailList({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-function ProjectCard({ project, index, locale }: { project: Project; index: number; locale: Locale }) {
+function ProjectCard({
+  project,
+  index,
+  locale,
+  onOpen,
+}: {
+  project: Project;
+  index: number;
+  locale: Locale;
+  onOpen: (shots: Shot[], i: number) => void;
+}) {
   const [open, setOpen] = useState(false);
   const hasDetails = Boolean(project.problem || project.features || project.contributions || project.architecture);
   const flip = index % 2 === 1;
@@ -78,7 +136,7 @@ function ProjectCard({ project, index, locale }: { project: Project; index: numb
     <article className="card group overflow-hidden p-4 sm:p-6">
       <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
         <div className={flip ? "lg:order-2" : ""}>
-          <Visual project={project} locale={locale} />
+          <Visual project={project} locale={locale} onOpen={(i) => onOpen(shotsOf(project, locale), i)} />
         </div>
         <div>
           <p className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-primary-text rtl:font-sans rtl:text-xs rtl:tracking-normal">
@@ -171,6 +229,8 @@ function ProjectCard({ project, index, locale }: { project: Project; index: numb
 export default function Projects({ locale }: { locale: Locale }) {
   const [filter, setFilter] = useState<(typeof projectFilters)[number]["id"]>("all");
   const [showMore, setShowMore] = useState(false);
+  const [viewer, setViewer] = useState<{ shots: Shot[]; index: number } | null>(null);
+  const allShots = projects.flatMap((p) => shotsOf(p, locale));
 
   const match = (p: Project) => filter === "all" || p.categories.includes(filter);
   const main = projects.filter(match);
@@ -212,7 +272,7 @@ export default function Projects({ locale }: { locale: Locale }) {
         <div className="space-y-6">
           {main.map((p, i) => (
             <Reveal key={p.id}>
-              <ProjectCard project={p} index={i} locale={locale} />
+              <ProjectCard project={p} index={i} locale={locale} onOpen={(shots, index) => setViewer({ shots, index })} />
             </Reveal>
           ))}
         </div>
@@ -253,7 +313,49 @@ export default function Projects({ locale }: { locale: Locale }) {
             ) : null}
           </div>
         ) : null}
+
+        <div id="gallery" className="mt-20">
+          <Reveal>
+            <p className="eyebrow">{ui.galleryEyebrow[locale]}</p>
+            <h3 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">{ui.galleryTitle[locale]}</h3>
+            <p className="mt-3 max-w-xl leading-relaxed text-muted">{ui.gallerySub[locale]}</p>
+          </Reveal>
+          <div className="mt-8 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+            {allShots.map((shot, i) => (
+              <Reveal key={shot.src} delay={(i % 4) * 0.05} className={i % 5 === 0 ? "col-span-2" : ""}>
+                <button
+                  type="button"
+                  onClick={() => setViewer({ shots: allShots, index: i })}
+                  aria-label={`${shot.group}: ${shot.caption}`}
+                  className={`shot w-full ${i % 5 === 0 ? "aspect-[2/1]" : "aspect-[4/3]"}`}
+                >
+                  <Image
+                    src={shot.src}
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 100vw, 560px"
+                    className="object-cover object-top"
+                  />
+                  <span className="shot-caption text-start">
+                    <span className="block text-primary-text">{shot.group}</span>
+                    {shot.caption}
+                  </span>
+                </button>
+              </Reveal>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {viewer ? (
+        <Lightbox
+          shots={viewer.shots}
+          index={viewer.index}
+          onIndex={(index) => setViewer((v) => (v ? { ...v, index } : v))}
+          onClose={() => setViewer(null)}
+          labels={{ close: ui.close[locale], next: ui.next[locale], prev: ui.previous[locale] }}
+        />
+      ) : null}
     </section>
   );
 }

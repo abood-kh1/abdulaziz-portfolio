@@ -44,9 +44,9 @@ function Channel({
       <a
         href={href}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="group flex min-w-0 flex-1 items-center gap-4 py-4"
+        className="channel group flex min-w-0 flex-1 items-center gap-4 py-4"
       >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-primary/30 bg-tint text-primary-text">
+        <span className="channel-tile grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-primary/30 bg-tint text-primary-text">
           {icon}
         </span>
         <span className="min-w-0 flex-1">
@@ -57,7 +57,7 @@ function Channel({
             {value}
           </span>
         </span>
-        <ArrowUpRight className="flip-rtl h-4 w-4 shrink-0 text-muted group-hover:text-primary-text" />
+        <ArrowUpRight className="channel-arrow flip-rtl h-4 w-4 shrink-0 text-muted" />
       </a>
       {children}
     </li>

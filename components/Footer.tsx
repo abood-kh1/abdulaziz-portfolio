@@ -38,7 +38,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           <ul className="mt-4 space-y-2.5 text-sm">
             {navIds.map((id) => (
               <li key={id}>
-                <a href={`#${id}`} className="text-fg/85 hover:text-primary-text">
+                <a href={`#${id}`} className="link-grow text-fg/85">
                   {ui.nav[id][locale]}
                 </a>
               </li>
@@ -56,7 +56,7 @@ export default function Footer({ locale }: { locale: Locale }) {
                 <a
                   href={link.href}
                   {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="inline-flex items-center gap-1.5 text-fg/85 hover:text-primary-text"
+                  className="link-grow inline-flex items-center gap-1.5 text-fg/85"
                 >
                   {link.label}
                   <ArrowUpRight className="flip-rtl h-3.5 w-3.5 text-primary-text" />

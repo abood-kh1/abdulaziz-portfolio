@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { arabic, display } from "@/app/fonts";
 import { profile, type Locale } from "@/data/content";
 
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})()`;
+const themeScript = `(function(){var d=document.documentElement;try{if(localStorage.getItem('theme')!=='light'){d.classList.add('dark')}}catch(e){d.classList.add('dark')}try{if(sessionStorage.getItem('intro')){d.dataset.intro='done'}}catch(e){}})()`;
 
 export function buildMetadata(locale: Locale): Metadata {
   const title = `${profile.name[locale]} | ${profile.title[locale]}`;
