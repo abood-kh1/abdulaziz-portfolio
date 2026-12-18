@@ -18,11 +18,11 @@ const index=loadIndex('lib/assistant/index.json'), config=answerConfigFromEnv(pr
 const embed=createOpenAIEmbedder(client,index), generate=createOpenAIGenerator(client,config);
 const path='evaluation/results/blind-'+Date.now()+'.jsonl';
 console.log(path);
-let next=0,cost=0,errors=0;
+const done=new Set(process.argv.includes("--resume")?fs.readFileSync(process.argv.at(-1),"utf8").trim().split("\n").map(l=>JSON.parse(l).id):[]); let next=0,cost=0,errors=0;
 async function worker(){
  while(next<rows.length && cost<0.5 && errors<6){
  const i=next++, turns=questions[i].split(' > '),message=turns.pop();
- const r=await answerQuestion({message,history:turns.map(content=>({role:'user',content})),index,config,embed,generate});
+ if(done.has(i+1))continue; const r=await answerQuestion({message,history:turns.map(content=>({role:'user',content})),index,config,embed,generate});
  cost+=r.internal.usage.costUsd??0.01;
  if(r.public.status==='SERVICE_UNAVAILABLE')errors++;
  fs.appendFileSync(path,JSON.stringify({id:i+1,...r})+'\n');

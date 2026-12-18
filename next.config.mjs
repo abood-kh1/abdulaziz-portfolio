@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
+  reactStrictMode: true, outputFileTracingIncludes: { "/api/chat": ["./lib/assistant/index.json"] },
 };
 export default nextConfig;
