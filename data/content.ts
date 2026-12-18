@@ -100,7 +100,11 @@ export const ui = {
   previous: l("Previous image", "الصورة السابقة"),
   galleryEyebrow: l("Gallery", "المعرض"),
   galleryTitle: l("Work gallery", "معرض الأعمال"),
-  gallerySub: l("Screens from the products above. Select any image to view it full size.", "لقطات من المنتجات أعلاه. اختر أي صورة لعرضها بالحجم الكامل."),
+  gallerySub: l("Real screens from the products above. Pick a project, browse its screens, and open any of them full size.", "لقطات حقيقية من المنتجات أعلاه. اختر مشروعاً، تصفّح شاشاته، وافتح أي لقطة بالحجم الكامل."),
+  allProjects: l("All", "الكل"),
+  openFull: l("View full size", "عرض بالحجم الكامل"),
+  pause: l("Pause slideshow", "إيقاف العرض التلقائي"),
+  play: l("Play slideshow", "تشغيل العرض التلقائي"),
   projectsShown: l("projects shown", "مشروعاً معروضاً"),
   techCount: l("Technologies & practices", "تقنية وممارسة"),
   coreStack: l("Core stack", "التقنيات الأساسية"),
@@ -454,6 +458,8 @@ export const projectFilters: { id: "all" | ProjectCategory; label: L }[] = [
   { id: "mobile", label: l("Mobile", "موبايل") },
 ];
 
+export type Screenshot = { src: string; w: number; h: number; caption: L };
+
 export type Project = {
   id: string;
   name: L;
@@ -466,7 +472,8 @@ export type Project = {
   tags: string[];
   image?: string;
   imageAlt?: L;
-  gallery?: { src: string; caption: L }[];
+  /** Screens shown in the card, the work gallery and the lightbox; w/h are the image's pixel size. */
+  gallery?: Screenshot[];
   panel?: string[];
   github?: string;
   problem?: L;
@@ -499,11 +506,12 @@ export const projects: Project[] = [
       "منصة مدعومة بالذكاء الاصطناعي تتعلّم تطبيقات الويب وتفهمها، تكتشف بنيتها ومسارات التنقل فيها، وتقدّم للمستخدم مساعدة سياقية مبنية على ما يحتويه التطبيق فعلاً.",
     ),
     tags: ["Python", "FastAPI", "TypeScript", "React", "Chrome Extension APIs", "Gemini AI", "RAG", "PostgreSQL", "SQLite"],
-    image: "/images/projects/siteaware-cover.png",
-    imageAlt: l("SiteAware project cover", "غلاف مشروع SiteAware"),
+    image: "/images/projects/siteaware-01-university.webp",
+    imageAlt: l("SiteAware assistant answering inside a university student portal", "مساعد SiteAware يجيب داخل بوابة طلاب جامعية"),
     gallery: [
-      { src: "/images/projects/siteaware-cover.png", caption: l("Assistant inside a live application", "المساعد داخل تطبيق حقيقي") },
-      { src: "/images/projects/siteaware-dashboard.png", caption: l("Dashboard overview", "نظرة عامة على لوحة التحكم") },
+      { src: "/images/projects/siteaware-01-university.webp", w: 1672, h: 937, caption: l("Assistant inside a university student portal", "المساعد داخل بوابة طلاب جامعية") },
+      { src: "/images/projects/siteaware-02-academy.webp", w: 1672, h: 937, caption: l("Embedded in an academy dashboard", "مدمج في لوحة تحكم أكاديمية تعليمية") },
+      { src: "/images/projects/siteaware-03-palcert.webp", w: 1672, h: 937, caption: l("Integration demo on a certificate verification site", "عرض تكامل على موقع للتحقق من الشهادات") },
     ],
     problem: l(
       "Complex web applications are hard to navigate, documentation goes out of date, and generic AI assistants lack application-specific context, so they can give inaccurate navigation instructions.",
@@ -549,13 +557,16 @@ export const projects: Project[] = [
       "منصة لحجز قاعات الأفراح تربط العملاء بأصحاب القاعات عبر الحجز وإدارة التوافر والاكتشاف المدعوم بالذكاء الاصطناعي.",
     ),
     tags: ["C#", "ASP.NET Core Web API", "EF Core", "PostgreSQL", "SQL Server", "JWT", "SignalR", "React", "TypeScript"],
-    image: "/images/projects/wesal-cover.png",
-    imageAlt: l("Wesal platform cover", "غلاف منصة وصال"),
+    image: "/images/projects/wesal-01-home.webp",
+    imageAlt: l("Wesal home page", "الصفحة الرئيسية لمنصة وصال"),
     gallery: [
-      { src: "/images/projects/wesal-cover.png", caption: l("Home page", "الصفحة الرئيسية") },
-      { src: "/images/projects/wesal-halls.png", caption: l("Hall discovery", "استعراض القاعات") },
-      { src: "/images/projects/wesal-detail.png", caption: l("Hall details and booking", "تفاصيل القاعة والحجز") },
-      { src: "/images/projects/wesal-assistant.png", caption: l("AI wedding hall assistant", "المساعد الذكي للقاعات") },
+      { src: "/images/projects/wesal-01-home.webp", w: 1898, h: 926, caption: l("Home page", "الصفحة الرئيسية") },
+      { src: "/images/projects/wesal-02-assistant.webp", w: 1898, h: 924, caption: l("Mabrouk, the AI assistant", "المساعد الذكي «مبروك»") },
+      { src: "/images/projects/wesal-03-user-dashboard.webp", w: 1920, h: 928, caption: l("Customer dashboard", "لوحة تحكم العميل") },
+      { src: "/images/projects/wesal-04-bookings.webp", w: 1902, h: 923, caption: l("Booking requests", "طلبات الحجز") },
+      { src: "/images/projects/wesal-05-owner-dashboard.webp", w: 1896, h: 923, caption: l("Hall owner dashboard", "لوحة تحكم صاحب القاعة") },
+      { src: "/images/projects/wesal-06-calendar.webp", w: 1917, h: 927, caption: l("Booking calendar", "تقويم الحجوزات") },
+      { src: "/images/projects/wesal-07-messages.webp", w: 1917, h: 924, caption: l("Messages", "الرسائل") },
     ],
     problem: l(
       "Wedding hall information is scattered and booking depends on manual communication, so customers struggle to compare options and owners risk conflicting reservations.",
@@ -591,12 +602,20 @@ export const projects: Project[] = [
     categories: ["ai"],
     kicker: l("AI · EdTech", "ذكاء اصطناعي · تعليم"),
     featured: true,
+    role: l("Co-developer", "مطوّر مشارك"),
     description: l(
       "An educational platform that turns academic materials into explanations, summaries, study questions, and flashcards, so students spend less time organizing content and more time understanding it.",
       "منصة تعليمية تحوّل المواد الأكاديمية إلى شروحات وملخصات وأسئلة مراجعة وبطاقات تعليمية، ليقضي الطالب وقتاً أقل في تنظيم المحتوى وأكثر في فهمه.",
     ),
     tags: ["Python", "FastAPI", "Gemini AI", "JavaScript", "IndexedDB", "OCR", "Service Workers", "Docker"],
-    panel: ["PDF · PPTX · DOCX · Images", "OCR & text extraction", "AI explanations & summaries", "Flashcards & study questions"],
+    image: "/images/projects/dr-solution-01-assistant.webp",
+    imageAlt: l("Dr. Solution study assistant answering from an uploaded lecture", "مساعد الدراسة في Dr. Solution يجيب من محاضرة مرفوعة"),
+    gallery: [
+      { src: "/images/projects/dr-solution-01-assistant.webp", w: 1908, h: 923, caption: l("AI study assistant that cites its sources", "مساعد الدراسة الذكي مع ذكر المصادر") },
+      { src: "/images/projects/dr-solution-02-start.webp", w: 1920, h: 923, caption: l("Start screen: add a lecture or a YouTube video", "البداية: إضافة محاضرة أو فيديو يوتيوب") },
+      { src: "/images/projects/dr-solution-03-upload.webp", w: 1908, h: 914, caption: l("Lecture upload wizard", "معالج رفع المحاضرة") },
+      { src: "/images/projects/dr-solution-04-question-bank.webp", w: 1918, h: 924, caption: l("Question bank and quiz builder", "بنك الأسئلة وإنشاء الاختبارات") },
+    ],
     problem: l(
       "Academic materials are long, spread across formats, and time-consuming to summarize and organize by hand.",
       "المواد الأكاديمية طويلة وموزّعة على صيغ مختلفة، وتلخيصها وتنظيمها يدوياً يستهلك وقتاً كبيراً.",
@@ -614,6 +633,8 @@ export const projects: Project[] = [
       l("Subject and chapter organization with notes and highlights", "تنظيم المواد والفصول مع ملاحظات وتظليل"),
       l("Progress tracking and a local library", "تتبّع التقدّم ومكتبة محلية"),
       l("Resumable processing and offline-friendly storage", "معالجة قابلة للاستكمال وتخزين يعمل دون اتصال"),
+      l("Study assistant that answers from the uploaded material and cites it", "مساعد دراسة يجيب من المادة المرفوعة ويذكر مصدرها"),
+      l("Library backup and restore with Google Drive", "نسخ المكتبة واستعادتها عبر Google Drive"),
     ],
   },
   {
@@ -661,7 +682,7 @@ export const projects: Project[] = [
     image: "/images/projects/backend-interview-pass-cover.png",
     imageAlt: l("BackendInterviewPass cover", "غلاف BackendInterviewPass"),
     gallery: [
-      { src: "/images/projects/backend-interview-pass-cover.png", caption: l("Platform overview", "نظرة عامة على المنصة") },
+      { src: "/images/projects/backend-interview-pass-cover.png", w: 1892, h: 910, caption: l("Platform overview", "نظرة عامة على المنصة") },
     ],
     features: [
       l("HR and job seeker accounts with role-based authentication", "حسابات للموارد البشرية والباحثين عن عمل مع مصادقة حسب الدور"),
@@ -694,12 +715,12 @@ export const projects: Project[] = [
     image: "/images/projects/ncrp-cover.png",
     imageAlt: l("NRCP platform cover", "غلاف منصة NRCP"),
     gallery: [
-      { src: "/images/projects/ncrp-cover.png", caption: l("Platform overview", "نظرة عامة على المنصة") },
-      { src: "/images/projects/ncrp-dashboard.png", caption: l("Institution dashboard", "لوحة تحكم المؤسسة") },
-      { src: "/images/projects/ncrp-planning.png", caption: l("Distribution planning", "تخطيط التوزيع") },
-      { src: "/images/projects/ncrp-citizen.png", caption: l("Citizen workspace", "مساحة المواطن") },
-      { src: "/images/projects/ncrp-register.png", caption: l("Citizen registration", "تسجيل المواطنين") },
-      { src: "/images/projects/ncrp-analytics.png", caption: l("Analytics and reporting", "التحليلات والتقارير") },
+      { src: "/images/projects/ncrp-cover.png", w: 1892, h: 962, caption: l("Platform overview", "نظرة عامة على المنصة") },
+      { src: "/images/projects/ncrp-dashboard.png", w: 1881, h: 967, caption: l("Institution dashboard", "لوحة تحكم المؤسسة") },
+      { src: "/images/projects/ncrp-planning.png", w: 1887, h: 970, caption: l("Distribution planning", "تخطيط التوزيع") },
+      { src: "/images/projects/ncrp-citizen.png", w: 1882, h: 965, caption: l("Citizen workspace", "مساحة المواطن") },
+      { src: "/images/projects/ncrp-register.png", w: 1920, h: 963, caption: l("Citizen registration", "تسجيل المواطنين") },
+      { src: "/images/projects/ncrp-analytics.png", w: 1878, h: 961, caption: l("Analytics and reporting", "التحليلات والتقارير") },
     ],
     github: "https://github.com/abood-kh1/NRCP",
     problem: l(

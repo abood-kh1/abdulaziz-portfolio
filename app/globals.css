@@ -711,3 +711,12 @@ html[data-intro="done"] .intro {
     translate: 0 0;
   }
 }
+
+/* ---------- gallery ---------- */
+@keyframes fade-in { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fade-in 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes gallery-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.gallery-progress { animation: gallery-progress linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .fade-in, .gallery-progress { animation: none; }
+}

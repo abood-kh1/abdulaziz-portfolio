@@ -13,56 +13,69 @@ import {
   type Project,
 } from "@/data/content";
 import { GitHubIcon } from "./icons";
+import BrowserFrame from "./BrowserFrame";
 import Lightbox, { type Shot } from "./Lightbox";
+import WorkGallery from "./WorkGallery";
 import Reveal from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 function Visual({ project, locale, onOpen }: { project: Project; locale: Locale; onOpen: (i: number) => void }) {
-  if (project.image) {
-    const gallery = project.gallery ?? [];
+  const [active, setActive] = useState(0);
+  const gallery = project.gallery ?? [];
+  if (project.image && gallery.length > 0) {
+    const shot = gallery[active];
     return (
       <div>
-        <button
-          type="button"
-          onClick={() => onOpen(0)}
-          aria-label={`${ui.viewGallery[locale]}: ${project.name[locale]}`}
-          className="shot aspect-[16/10] w-full"
+        <BrowserFrame
+          label={project.name[locale]}
+          meta={gallery.length > 1 ? `${active + 1} / ${gallery.length}` : null}
         >
-          <Image
-            src={project.image}
-            alt={project.imageAlt ? project.imageAlt[locale] : project.name[locale]}
-            fill
-            sizes="(max-width: 1024px) 100vw, 520px"
-            className="object-cover object-top"
-          />
-          {gallery.length > 1 ? (
-            <span className="absolute end-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
-              <Images className="h-3.5 w-3.5" />
-              {gallery.length} {ui.photos[locale]}
+          <button
+            type="button"
+            onClick={() => onOpen(active)}
+            aria-label={`${ui.openFull[locale]}: ${shot.caption[locale]}`}
+            className="relative block w-full cursor-zoom-in overflow-hidden bg-surface"
+            style={{ aspectRatio: `${gallery[0].w} / ${gallery[0].h}` }}
+          >
+            <Image
+              key={shot.src}
+              src={shot.src}
+              alt={active === 0 && project.imageAlt ? project.imageAlt[locale] : `${project.name[locale]} · ${shot.caption[locale]}`}
+              fill
+              sizes="(max-width: 1024px) 100vw, 600px"
+              className="fade-in object-cover object-top transition duration-700 group-hover:scale-[1.03]"
+            />
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2.5 pt-10 text-start text-xs font-medium text-white">
+              <span className="truncate">{shot.caption[locale]}</span>
+              {gallery.length > 1 ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/50 px-2 py-0.5 text-[10px] backdrop-blur">
+                  <Images className="h-3 w-3" />
+                  {gallery.length} {ui.photos[locale]}
+                </span>
+              ) : null}
             </span>
-          ) : null}
-        </button>
+          </button>
+        </BrowserFrame>
         {gallery.length > 1 ? (
-          <div className="mt-3 grid grid-cols-4 gap-2">
-            {gallery.slice(0, 4).map((shot, i) => (
-              <button
-                key={shot.src}
-                type="button"
-                onClick={() => onOpen(i)}
-                aria-label={shot.caption[locale]}
-                className="shot aspect-[16/10]"
-              >
-                <Image src={shot.src} alt="" fill sizes="130px" className="object-cover object-top" />
-                {i === 3 && gallery.length > 4 ? (
-                  <span className="absolute inset-0 grid place-items-center bg-black/65 text-sm font-bold text-white">
-                    +{gallery.length - 4}
-                  </span>
-                ) : null}
-              </button>
+          <ul className="mt-3 grid grid-cols-4 gap-2">
+            {gallery.map((g, i) => (
+              <li key={g.src}>
+                <button
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-label={g.caption[locale]}
+                  aria-current={i === active ? "true" : undefined}
+                  className={`relative block aspect-[2/1] w-full overflow-hidden rounded-md border-2 transition ${
+                    i === active ? "border-primary" : "border-line opacity-55 hover:opacity-100"
+                  }`}
+                >
+                  <Image src={g.src} alt="" fill sizes="140px" className="object-cover object-top" />
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : null}
       </div>
     );
@@ -230,7 +243,6 @@ export default function Projects({ locale }: { locale: Locale }) {
   const [filter, setFilter] = useState<(typeof projectFilters)[number]["id"]>("all");
   const [showMore, setShowMore] = useState(false);
   const [viewer, setViewer] = useState<{ shots: Shot[]; index: number } | null>(null);
-  const allShots = projects.flatMap((p) => shotsOf(p, locale));
 
   const match = (p: Project) => filter === "all" || p.categories.includes(filter);
   const main = projects.filter(match);
@@ -314,37 +326,7 @@ export default function Projects({ locale }: { locale: Locale }) {
           </div>
         ) : null}
 
-        <div id="gallery" className="mt-20">
-          <Reveal>
-            <p className="eyebrow">{ui.galleryEyebrow[locale]}</p>
-            <h3 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">{ui.galleryTitle[locale]}</h3>
-            <p className="mt-3 max-w-xl leading-relaxed text-muted">{ui.gallerySub[locale]}</p>
-          </Reveal>
-          <div className="mt-8 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {allShots.map((shot, i) => (
-              <Reveal key={shot.src} delay={(i % 4) * 0.05} className={i % 5 === 0 ? "col-span-2" : ""}>
-                <button
-                  type="button"
-                  onClick={() => setViewer({ shots: allShots, index: i })}
-                  aria-label={`${shot.group}: ${shot.caption}`}
-                  className={`shot w-full ${i % 5 === 0 ? "aspect-[2/1]" : "aspect-[4/3]"}`}
-                >
-                  <Image
-                    src={shot.src}
-                    alt=""
-                    fill
-                    sizes="(max-width: 768px) 100vw, 560px"
-                    className="object-cover object-top"
-                  />
-                  <span className="shot-caption text-start">
-                    <span className="block text-primary-text">{shot.group}</span>
-                    {shot.caption}
-                  </span>
-                </button>
-              </Reveal>
-            ))}
-          </div>
-        </div>
+        <WorkGallery locale={locale} onOpen={(shots, index) => setViewer({ shots, index })} />
       </div>
 
       {viewer ? (
