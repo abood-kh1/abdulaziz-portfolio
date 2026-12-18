@@ -53,5 +53,6 @@ export const VARIANTS = {
   "hybrid:no-intent": pipeline({ mode: "hybrid", fusion: { intentWeight: 0 } }),
   "hybrid:no-collapse": pipeline({ mode: "hybrid", fusion: { intentCollapse: false } }),
   "hybrid:fill-all": pipeline({ mode: "hybrid", selection: { semanticFloor: 10 } }),
+  "hybrid:no-target": pipeline({ mode: "hybrid", gate: { rejectGeneral: false } }),
   "hybrid:no-gate": pipeline({ mode: "hybrid", gate: { disabled: true } }),
 };

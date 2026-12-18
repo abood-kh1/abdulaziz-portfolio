@@ -36,4 +36,4 @@ Academic knowledge: distributed systems, virtualization, data structures and alg
 Primary specialization is a self-reported focus, not a standardized proficiency rating or expert-level mastery of every associated tool. Consult project documents for evidence of use.
 
 ## الملخص العربي
-التخصصات الأساسية: C# و.NET وASP.NET Core، قواعد البيانات وSQL وEF Core، هندسة RAG والنماذج اللغوية والمساعدين، هندسة البرمجيات والمعمارية، Git وGitHub والنشر السحابي. خبرة عملية: Python وFastAPI وJavaScript وTypeScript وJava وKotlin وAndroid وReact Native وExpo والاختبارات وأمن التطبيقات. المستوى في React وNext.js متوسط.
+التخصصات الأساسية: C# و.NET وASP.NET Core، قواعد البيانات العلائقية وSQL وSQL Server وPostgreSQL وEF Core مع تصميم العلاقات والترحيلات (Migrations) والمعاملات والتحكم بالتزامن وسلامة البيانات، هندسة RAG والنماذج اللغوية والمساعدين، هندسة البرمجيات والمعمارية، Git وGitHub والنشر السحابي. خبرة عملية: Python وFastAPI وJavaScript وTypeScript وJava وKotlin وAndroid وReact Native وExpo والاختبارات وأمن التطبيقات (المصادقة والصلاحيات وRBAC ومنع IDOR والتحقق من المدخلات)، إضافة إلى SQLite وChromaDB. المستوى في React وNext.js متوسط.

@@ -280,10 +280,10 @@ describe("index loading", () => {
     assert.equal(loadIndex(file).size, 2, "changed file is reloaded");
   });
 
-  test("the real index loads read-only: 139 chunks, 1536 dimensions, and a chunk's own vector ranks it first", () => {
+  test("the real index loads read-only: 144 chunks, 1536 dimensions, and a chunk's own vector ranks it first", () => {
     clearIndexCache();
     const ix = loadIndex(INDEX);
-    assert.equal(ix.size, 139);
+    assert.equal(ix.size, 144);
     assert.equal(ix.dimensions, 1536);
     assert.equal(ix.model, "text-embedding-3-small");
     const raw = JSON.parse(readFileSync(INDEX, "utf8"));

@@ -44,9 +44,9 @@ function mockClient({ dimensions = 8, failures = [] } = {}) {
 const apiError = (status, extra = {}) => Object.assign(new Error(`status ${status}`), { status, ...extra });
 
 describe("chunks", () => {
-  test("all 139 chunks are produced, with unique ids, from knowledge-base/ only", () => {
-    assert.equal(chunks.length, 139);
-    assert.equal(new Set(chunks.map((c) => c.chunkId)).size, 139);
+  test("all 144 chunks are produced, with unique ids, from knowledge-base/ only", () => {
+    assert.equal(chunks.length, 144);
+    assert.equal(new Set(chunks.map((c) => c.chunkId)).size, 144);
     assert.equal(chunks.filter((c) => c.authority === "derived").length, 60);
     for (const c of chunks) {
       assert.ok(c.sourcePath.startsWith("knowledge/knowledge-base/"), c.sourcePath);
@@ -98,10 +98,10 @@ describe("embedding index", () => {
   test("batches all chunks, validates, and records metadata, hashes, usage and cost", async () => {
     const client = mockClient();
     const index = await E.buildEmbeddingIndex({ chunks, manifest, client, model: "text-embedding-3-small", dimensions: 8, batchSize: 64, now: () => new Date("2026-12-18T00:00:00Z") });
-    assert.equal(client.calls.length, 3); // 64 + 64 + 11
-    assert.deepEqual(client.calls.map((c) => c.input.length), [64, 64, 11]);
+    assert.equal(client.calls.length, 3); // 64 + 64 + 16
+    assert.deepEqual(client.calls.map((c) => c.input.length), [64, 64, 16]);
     assert.ok(client.calls.every((c) => c.dimensions === 8 && c.encoding_format === "float"));
-    assert.equal(index.chunks.length, 139);
+    assert.equal(index.chunks.length, 144);
     assert.deepEqual(index.embedding, { provider: "openai", model: "text-embedding-3-small", dimensions: 8, encodingFormat: "float" });
     assert.equal(index.knowledgeVersion, manifest.knowledge_version);
     assert.equal(index.generatedAt, "2026-12-18T00:00:00.000Z");
@@ -110,7 +110,7 @@ describe("embedding index", () => {
     for (const key of Object.keys(original)) assert.deepEqual(stored[key], original[key], key);
     assert.equal(stored.contentHash, E.contentHash(original.text));
     assert.equal(stored.embedding.length, 8);
-    assert.equal(index.stats.embedded, 139);
+    assert.equal(index.stats.embedded, 144);
     assert.ok(index.stats.promptTokens > 0);
     assert.equal(index.stats.estimatedCostUsd, (index.stats.promptTokens / 1e6) * 0.02);
   });
@@ -120,7 +120,7 @@ describe("embedding index", () => {
     const again = mockClient();
     const second = await E.buildEmbeddingIndex({ chunks, manifest, client: again, model: "text-embedding-3-small", dimensions: 8, existing: first });
     assert.equal(again.calls.length, 0);
-    assert.equal(second.stats.reused, 139);
+    assert.equal(second.stats.reused, 144);
 
     const edited = chunks.map((c, i) => (i === 5 ? { ...c, text: c.text + " (edited)" } : c));
     const third = mockClient();
@@ -135,7 +135,7 @@ describe("embedding index", () => {
     await assert.rejects(E.buildEmbeddingIndex({ chunks, manifest, client: mockClient(), model: "text-embedding-3-small", dimensions: 16, existing: first }), E.IndexCompatibilityError);
     await assert.rejects(E.buildEmbeddingIndex({ chunks, manifest, client: mockClient(), model: "text-embedding-3-large", dimensions: 8, existing: first }), E.IndexCompatibilityError);
     const rebuilt = await E.buildEmbeddingIndex({ chunks, manifest, client: mockClient(), model: "text-embedding-3-small", dimensions: 16, existing: first, rebuild: true });
-    assert.equal(rebuilt.stats.embedded, 139);
+    assert.equal(rebuilt.stats.embedded, 144);
   });
 
   test("chunks outside knowledge-base/ or not public are refused", async () => {
@@ -228,7 +228,7 @@ describe("CLI (local mock server, fake key)", () => {
     const target = join(tmp, "estimate.json");
     const { code, out } = await run(["--embed", "--estimate", "--env-file", emptyEnvFile, "--out", target], cleanEnv({ OPENAI_BASE_URL: "http://127.0.0.1:9/v1" }));
     assert.equal(code, 0, out);
-    assert.match(out, /to embed: 139/);
+    assert.match(out, /to embed: 144/);
     assert.match(out, /no API call was made/);
     assert.equal(existsSync(target), false);
   });
@@ -267,14 +267,14 @@ describe("CLI (local mock server, fake key)", () => {
       assert.ok(sawKey, "the SDK sent the key to the local server");
       assert.equal(requests, 4); // one 429 + three batches
       assert.match(first.out, /rate limited \(429\); retrying/);
-      assert.match(first.out, /embedded 139, reused 0, 4 request/);
-      assert.match(first.out, /13900 tokens; estimated cost \$0\.000278/);
+      assert.match(first.out, /embedded 144, reused 0, 4 request/);
+      assert.match(first.out, /14400 tokens; estimated cost \$0\.000288/);
       assert.doesNotMatch(first.out, /FAKEKEY/);
 
       const raw = readFileSync(target, "utf8");
       assert.doesNotMatch(raw, /FAKEKEY|OPENAI_API_KEY/);
       const index = JSON.parse(raw);
-      assert.equal(index.chunks.length, 139);
+      assert.equal(index.chunks.length, 144);
       assert.equal(index.embedding.model, "text-embedding-3-small");
       assert.equal(index.embedding.dimensions, 1536);
       assert.ok(index.chunks.every((c) => c.embedding.length === 1536 && c.contentHash && c.text && c.chunkId));
@@ -283,7 +283,7 @@ describe("CLI (local mock server, fake key)", () => {
       const second = await run(["--embed", "--env-file", emptyEnvFile, "--out", target], env);
       assert.equal(second.code, 0, second.out);
       assert.equal(requests, 4, "no new requests");
-      assert.match(second.out, /embedded 0, reused 139, 0 request/);
+      assert.match(second.out, /embedded 0, reused 144, 0 request/);
 
       const mismatch = await run(["--embed", "--env-file", emptyEnvFile, "--out", target], { ...env, OPENAI_EMBEDDING_DIMENSIONS: "512" });
       assert.equal(mismatch.code, 1);

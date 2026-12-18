@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "knowledge_version": "1.0.0",
+  "knowledge_version": "1.1.0",
   "reviewed_as_of": "2026-12-18",
   "index_scope": "knowledge-base",
   "documents": [
@@ -9,11 +9,13 @@
       "title": "Personal Profile",
       "category": "profile",
       "path": "knowledge-base/01-personal-profile.md",
-      "sha256": "2fa026e7d3fb54c0e51e525b9356f2399caa5e22fb44922ff2ad932acc2d4cb8",
-      "bytes": 2389,
+      "sha256": "7819369ed952d644d3ee567578101ac37bd7de1794a9445d7e79458291f645bd",
+      "bytes": 2479,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "Arabic summary now names the specialization, as in the English text."
     },
     {
       "id": "02-education",
@@ -42,44 +44,52 @@
       "title": "Technical Skills",
       "category": "skills",
       "path": "knowledge-base/04-technical-skills.md",
-      "sha256": "8b7a1455412c5c902b751154391e592c6693397261eeb23b0fab0b63d7bb8f42",
-      "bytes": 3081,
+      "sha256": "6d60e0fde9e255acbb7c4c4715e075fa6c77c745efbcd30fe55d268aed49e067",
+      "bytes": 3412,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "Arabic summary gains the database, concurrency and application-security terms already listed in English."
     },
     {
       "id": "05-siteaware",
       "title": "SiteAware",
       "category": "project",
       "path": "knowledge-base/05-siteaware.md",
-      "sha256": "a2dc46ec3b0b496f1da5297c578fb3adc1a05af927769871702f0a248d166bdb",
-      "bytes": 5472,
+      "sha256": "25119685d374b6d527b82078dea98ce996b77af175b30000e46d4238fae9949a",
+      "bytes": 5925,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "Arabic summary gains Gemini, RAG pipeline and stack terms already documented in English."
     },
     {
       "id": "06-wesal",
       "title": "Wesal",
       "category": "project",
       "path": "knowledge-base/06-wesal.md",
-      "sha256": "3408bef095eb92eb96cd31b7b9309d800beb269613214e59a62fddb6d6cde3f7",
-      "bytes": 4170,
+      "sha256": "2648f54229170bbd938c8f5dc7fb9cc0e4f688d37b9de844ab0db3218482585d",
+      "bytes": 7672,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "Conflict/concurrency evidence moved from 'Booking and hall management' into 'Reservation conflicts and double-booking prevention' (+ Arabic section); dedicated 'AI assistant' section; Arabic summary gains database and double-booking terms."
     },
     {
       "id": "07-interview-system",
       "title": "Interview System",
       "category": "project",
       "path": "knowledge-base/07-interview-system.md",
-      "sha256": "908fb679ac75dcb64f8218cd6f0931831623927237904eb1539670ed849a63b4",
-      "bytes": 2269,
+      "sha256": "7158c4c888325e785b99b8d33e5d890d1cd17371d4d6fd3a4b9e0785af6ab312",
+      "bytes": 2357,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "Arabic summary states that no AI integration is documented, as in English."
     },
     {
       "id": "08-nrcp",
@@ -119,11 +129,13 @@
       "title": "Doctor Solution",
       "category": "project",
       "path": "knowledge-base/11-doctor-solution.md",
-      "sha256": "32dfeebe73447131064c0485bc5e2bfc2f12db65abc051f0ef0452608c3083cd",
-      "bytes": 3869,
+      "sha256": "44779a6f540214be0e89c6644e1ee60eb4ae70e24f8a9458e0981654218c8aad",
+      "bytes": 4095,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "Arabic summary gains stack and document-type terms already documented in English."
     },
     {
       "id": "12-leadership",
@@ -141,11 +153,13 @@
       "title": "AI Engineering",
       "category": "skills",
       "path": "knowledge-base/13-ai-engineering.md",
-      "sha256": "65e482d2854878a77b0e5bd613d42c9b21685a77193d35f8db371bc2852939ca",
-      "bytes": 4564,
+      "sha256": "65e24de14e31cbc2c61769249c0118d230b83e01abd776c54351997f8f29f1eb",
+      "bytes": 7964,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "New 'AI work by project' section and Arabic counterpart, consolidating facts from documents 03, 05, 06, 09, 11."
     },
     {
       "id": "14-professional-philosophy",
@@ -174,11 +188,18 @@
       "title": "Frequently Asked Questions",
       "category": "faq",
       "path": "knowledge-base/16-faq.md",
-      "sha256": "0c2eb8d3b11f2a4a9c268198ebf8edc6633792d98e6019a4e25e7778c99f2db6",
-      "bytes": 24157,
+      "sha256": "2e11ca466ad7543cef612af7d2c493befba18c350059098f4e76fb9ab0a5ecfe",
+      "bytes": 24272,
       "source_authority": "derived",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.1.0",
+      "revision_note": "Q37 mentions double-booking prevention (canonical: 06)."
     }
-  ]
+  ],
+  "revision_1_1_0": {
+    "date": "2026-12-18",
+    "type": "editorial restructuring and translation of owner-approved facts; no new facts",
+    "owner_review": "pending"
+  }
 }

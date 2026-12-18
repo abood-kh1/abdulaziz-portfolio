@@ -31,3 +31,6 @@ The 16 reviewed files were consolidated and normalized into Markdown, with Engli
 - FAQ is deliberately derived and duplicates some canonical facts. Retrieval should prefer canonical evidence and measure the effect of including FAQ.
 - Policy and evaluation materials are proposed, not yet accepted as runtime behavior. There is no running assistant and no benchmark result.
 - The corpus represents the state as of 2026-12-18. Refresh time-sensitive records with the owner before treating them as current beyond that date.
+
+## Revision 1.1.0 (2026-12-18) — editorial, pending owner review
+Restructuring and translation of owner-approved facts only; no new facts. Wesal's conflict/concurrency evidence moved into a dedicated "Reservation conflicts and double-booking prevention" section (+ Arabic); Wesal's AI assistant given a dedicated section that keeps its documented limits; document 13 gains "AI work by project" (+ Arabic), including where no AI is documented; Arabic summaries of 01, 04, 05, 06, 07 and 11 gain terms already present in English; FAQ Q37 mentions double-booking prevention. Details and open owner questions: evaluation/KNOWLEDGE-ENHANCEMENT-REPORT.md.

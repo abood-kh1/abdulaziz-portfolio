@@ -1,10 +1,16 @@
 #!/usr/bin/env node
-// Retrieval evaluation over evaluation/retrieval-eval.jsonl. Retrieval only: no answer generation.
+// Retrieval evaluation. Retrieval only: no answer generation.
+//   --dataset original     evaluation/retrieval-eval.jsonl (78 queries, splits dev/test) — default
+//   --dataset independent  evaluation/independent-eval.jsonl (101 queries, splits dev/heldout; frozen before Phase 5B)
 //
 //   npm run kb:evaluate                         dev split, all variants
 //   npm run kb:evaluate -- --split test         held-out split (do not tune on it)
 //   npm run kb:evaluate -- --variants baseline,hybrid --verbose
-//   options: --split dev|test|all  --variants a,b  --verbose  --json <file>  --offline  --live
+//   options: --dataset original|independent  --split dev|test|heldout|all  --variants a,b  --verbose  --json <file>
+//            --offline  --live  --index <file> (evaluate against another index, e.g. a pre-change snapshot)
+//
+// Evidence groups name chunk IDs. When knowledge edits move content into a new chunk, evaluation/chunk-successors.json
+// maps the old ID to its successors, and a successor present in the index satisfies the group. Datasets are not edited.
 //
 // Query embeddings are real OpenAI embeddings (text-embedding-3-small, the index's model and dimensions).
 // They are cached in evaluation/.cache/ (git-ignored) keyed by model, dimensions and the exact embedded text,
@@ -20,9 +26,14 @@ import { summarize } from "./lib/eval-metrics.mjs";
 import { VARIANTS } from "./lib/eval-variants.mjs";
 import { loadIndex } from "../lib/assistant/index-store.mjs";
 import { createOpenAIEmbedder } from "../lib/assistant/query-embedding.mjs";
+import { normalizeForMatch } from "../lib/assistant/text.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DATASET = join(ROOT, "evaluation", "retrieval-eval.jsonl");
+const DATASETS = {
+  original: join(ROOT, "evaluation", "retrieval-eval.jsonl"),
+  independent: join(ROOT, "evaluation", "independent-eval.jsonl"),
+};
+const SUCCESSORS = join(ROOT, "evaluation", "chunk-successors.json");
 const CACHE = join(ROOT, "evaluation", ".cache", "query-embeddings.json");
 
 const args = process.argv.slice(2);
@@ -30,21 +41,38 @@ const opt = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : fallback;
 };
+const datasetName = opt("--dataset", "original");
+if (!DATASETS[datasetName]) throw new Error("--dataset must be original or independent");
 const split = opt("--split", "dev");
 const variantNames = opt("--variants", Object.keys(VARIANTS).join(",")).split(",");
 const verbose = args.includes("--verbose");
 const offline = args.includes("--offline");
 const live = args.includes("--live");
 for (const v of variantNames) if (!VARIANTS[v]) throw new Error(`unknown variant ${v}; have ${Object.keys(VARIANTS).join(", ")}`);
-if (!["dev", "test", "all"].includes(split)) throw new Error("--split must be dev, test or all");
+if (!["dev", "test", "heldout", "all"].includes(split)) throw new Error("--split must be dev, test, heldout or all");
 
-const index = loadIndex(join(ROOT, "lib", "assistant", "index.json"));
+const index = loadIndex(opt("--index") ? resolve(opt("--index")) : join(ROOT, "lib", "assistant", "index.json"));
 const corpus = index.entries.map((e) => e.chunk);
-const cases = readFileSync(DATASET, "utf8")
+const inIndex = new Set(corpus.map((c) => c.chunkId));
+const successors = existsSync(SUCCESSORS) ? JSON.parse(readFileSync(SUCCESSORS, "utf8")) : {};
+const withSuccessors = (group) => {
+  const expanded = [...new Set(group.flatMap((id) => [id, ...(successors[id] ?? [])]))];
+  const present = expanded.filter((id) => inIndex.has(id));
+  return present.length ? present : expanded;
+};
+const cases = readFileSync(DATASETS[datasetName], "utf8")
   .split("\n")
   .filter(Boolean)
   .map((l) => JSON.parse(l))
-  .filter((c) => split === "all" || c.split === split);
+  .filter((c) => split === "all" || c.split === split)
+  .map((c) => ({
+    ...c,
+    previous: typeof c.previous === "string" ? [{ role: "user", content: c.previous }] : c.previous,
+    evidence_groups: c.evidence_groups.map(withSuccessors),
+    required_facts: c.required_facts ?? [],
+  }));
+const missingIds = [...new Set(cases.flatMap((c) => c.evidence_groups.flat()))].filter((id) => !inIndex.has(id));
+if (missingIds.length) console.warn(`Warning: ${missingIds.length} evidence chunk ID(s) not in this index and without successors: ${missingIds.slice(0, 5).join(", ")}`);
 
 // ---------- query embeddings with a local evaluation cache ----------
 // --live skips cache reads (to time real requests) but still merges what it fetched into the cache file.
@@ -84,7 +112,7 @@ for (const name of variantNames) {
   const run = VARIANTS[name];
   const outputs = [];
   for (const c of cases) outputs.push(await run(c, { index, embedText }));
-  results[name] = summarize(cases, outputs, corpus);
+  results[name] = summarize(cases, outputs, corpus, { normalize: normalizeForMatch });
 }
 if (stats.apiCalls) {
   mkdirSync(dirname(CACHE), { recursive: true });
@@ -94,17 +122,17 @@ if (stats.apiCalls) {
 // ---------- report ----------
 const pct = (x) => (x === null || x === undefined ? "  -  " : `${(x * 100).toFixed(1).padStart(5)}`);
 const num = (x) => (x === null || x === undefined ? "  -  " : x.toFixed(3));
-console.log(`Split: ${split} (${cases.length} queries: ${cases.filter((c) => c.expected_behavior === "answer").length} answerable, ${cases.filter((c) => c.expected_behavior === "unsupported").length} unsupported, ${cases.filter((c) => c.expected_behavior === "out_of_scope").length} out of scope)`);
+console.log(`Dataset: ${datasetName}  Index: ${index.model}, ${corpus.length} chunks\nSplit: ${split} (${cases.length} queries: ${cases.filter((c) => c.expected_behavior === "answer").length} answerable, ${cases.filter((c) => c.expected_behavior === "unsupported").length} unsupported, ${cases.filter((c) => c.expected_behavior === "out_of_scope").length} out of scope)`);
 console.log(`Embeddings: ${stats.cacheHits} cached, ${stats.apiCalls} API calls${stats.apiCalls ? `, ${stats.tokens} tokens, median ${median(stats.apiMs).toFixed(0)} ms, p95 ${pct95(stats.apiMs).toFixed(0)} ms` : ""}`);
 console.log("");
-const header = "variant".padEnd(22) + "R@3    R@5    R@8    fullR@5 P@5    MRR    nDCG@8 ctxCov ctxPrec ctxN  multi  OOS-FA inFR";
+const header = "variant".padEnd(22) + "R@3    R@5    R@8    fullR@5 P@5    MRR    nDCG@8 ctxCov ctxPrec ctxN  multi  facts  OOS-FA inFR";
 console.log(header);
 for (const [name, r] of Object.entries(results)) {
   const o = r.overall;
   console.log(
     name.padEnd(22) +
       [o.recall3, o.recall5, o.recall8, o.fullRecall5, o.precision5].map(pct).join("  ") +
-      "  " + num(o.mrr) + "  " + num(o.ndcg8) + " " + pct(o.contextCoverage) + "  " + pct(o.contextPrecision) + "  " + (o.avgContextSize ?? 0).toFixed(1).padStart(4) + " " + pct(o.multiDocComplete) + "  " + pct(o.oosFalseAcceptance) + "  " + pct(o.inScopeFalseRejection),
+      "  " + num(o.mrr) + "  " + num(o.ndcg8) + " " + pct(o.contextCoverage) + "  " + pct(o.contextPrecision) + "  " + (o.avgContextSize ?? 0).toFixed(1).padStart(4) + " " + pct(o.multiDocComplete) + "  " + pct(o.factCoverage) + "  " + pct(o.oosFalseAcceptance) + "  " + pct(o.inScopeFalseRejection),
   );
 }
 console.log("\nBy language (R@5 / MRR / ctxCov / inFR):");
@@ -118,7 +146,7 @@ for (const [name, r] of Object.entries(results)) {
 console.log("\nUnsupported-question decisions (sufficient/weak/insufficient):");
 for (const [name, r] of Object.entries(results)) {
   const u = r.overall.unsupportedDecisions;
-  console.log(`  ${name.padEnd(20)} ${u.sufficient}/${u.weak}/${u.insufficient}`);
+  console.log(`  ${name.padEnd(20)} ${u.sufficient}/${u.weak}/${u.insufficient}${r.overall.unsupportedWithLimitation === null ? "" : `   (context states the limitation: ${pct(r.overall.unsupportedWithLimitation).trim()}%)`}`);
 }
 
 if (verbose) {
@@ -132,7 +160,7 @@ if (verbose) {
 }
 const jsonOut = opt("--json");
 if (jsonOut) {
-  writeFileSync(resolve(jsonOut), JSON.stringify({ split, generatedAt: new Date().toISOString(), embeddingStats: { ...stats, apiMs: undefined, medianMs: median(stats.apiMs) }, results }, null, 2));
+  writeFileSync(resolve(jsonOut), JSON.stringify({ dataset: datasetName, split, indexChunks: corpus.length, generatedAt: new Date().toISOString(), embeddingStats: { ...stats, apiMs: undefined, medianMs: median(stats.apiMs) }, results }, null, 2));
   console.log(`\nWrote ${resolve(jsonOut)}`);
 }
 

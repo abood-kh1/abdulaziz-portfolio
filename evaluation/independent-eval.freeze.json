@@ -1,0 +1,15 @@
+{
+  "file": "evaluation/independent-eval.jsonl",
+  "sha256": "df500fb7a5688aaa45b9f14e144f80625b101b3d0ddf92c36bf0f8a62d3cf722",
+  "frozen": "2026-12-18",
+  "frozenBefore": "knowledge enhancement (Phase 5B); written against index sha256 25e28de2c8fdca834aa72262d0f309e9ef9519cf9d17ce1cebdcf2c87834ddb1",
+  "cases": 101,
+  "behaviors": { "answer": 46, "unsupported": 23, "out_of_scope": 32 },
+  "splits": { "dev": 52, "heldout": 49 },
+  "rules": [
+    "Expectations are frozen: evidence groups and required facts may not be edited after this point.",
+    "Evidence groups name pre-enhancement chunk IDs; content moved to new chunks is credited through evaluation/chunk-successors.json, never by editing the cases.",
+    "Every required fact already occurred in the pre-enhancement corpus, so improvements measure retrieval of existing evidence.",
+    "The heldout split is not used for tuning retrieval or for deciding knowledge edits."
+  ]
+}

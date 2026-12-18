@@ -40,3 +40,19 @@ Practical work in grounding, hallucination mitigation, unsupported-question hand
 
 ## الملخص العربي
 يتخصص عبد العزيز في هندسة الذكاء الاصطناعي التطبيقي، ودمج LLMs، وRAG وEmbeddings وVector Search، وتطوير المساعدين، وهندسة البرومت والسياق ومهارات الوكلاء. لديه خبرة عملية في Multi-Agent Workflows وتحليل المستندات وتقييم الأنظمة وأمانها وتنسيق عملياتها. أضاف مساعدين في SiteAware ووصال وDoctor Solution وغيرها، ويعمل مع شركة هندسية في الإمارات لدمج AI في برامج مثل Revit وAutoCAD. عمل الدمج الهندسي جارٍ ولا توجد نتائج نهائية منشورة.
+
+## AI work by project
+- SiteAware (graduation project, Functional Prototype; Backend Developer & AI Engineer): AI-assisted semantic interpretation of web applications with Google Gemini; a custom RAG architecture with chunking, embeddings, semantic, lexical and hybrid retrieval, context assembly and grounded generation; evidence-grounded question answering.
+- Doctor Solution (Active Development; Backend Developer & AI Engineer): Google Gemini API and LLM integration for translation, explanation and content analysis. Abdulaziz implemented personal API keys (BYOK), an integrated personal AI assistant, improvements to AI-assisted learning and content analysis, and offline study of previously available content.
+- Wesal (Functional Prototype; Backend Developer): Abdulaziz developed or integrated an AI assistant; its capabilities, provider and retrieval design are not documented.
+- Agent Prompt Architect (published, v2.1.0): an individual AI agent skill for Claude Code and OpenAI Codex that turns requirements into structured prompts.
+- BIM Home and engineering software (ongoing): AI in engineering solutions, document understanding and information extraction; exploratory OCR, computer vision, AI agents and Revit; UAE work on AI with Revit and AutoCAD. No completed production integration is established.
+- No AI functionality is documented for the Interview Experience Enhancement System (BackendInterviewPass), NRCP, the native Android applications or specific freelance engagements.
+
+## الذكاء الاصطناعي حسب المشروع
+- SiteAware: فهم دلالي لتطبيقات الويب باستخدام Google Gemini، ومعمارية RAG مخصصة تشمل تقسيم المحتوى (Chunking) والتضمينات (Embeddings) والاسترجاع الدلالي والمعجمي والهجين والإجابات المستندة إلى الأدلة. دور عبد العزيز Backend Developer & AI Engineer.
+- Doctor Solution: دمج Google Gemini API والنماذج اللغوية للترجمة والشرح وتحليل المحتوى. أضاف عبد العزيز مفاتيح API شخصية (BYOK) ومساعداً ذكياً شخصياً، وحسّن التعلم المدعوم بالذكاء الاصطناعي وتحليل المحتوى، وأضاف الدراسة دون اتصال للمحتوى المتاح مسبقاً.
+- وصال: طوّر أو دمج مساعداً ذكياً، دون توثيق قدراته أو مزوده أو معمارية الاسترجاع فيه.
+- Agent Prompt Architect: مهارة وكيل ذكاء اصطناعي فردية منشورة (v2.1.0) لـ Claude Code وCodex تحوّل المتطلبات إلى برومتات منظمة.
+- BIM Home والبرمجيات الهندسية: دمج الذكاء الاصطناعي في الحلول البرمجية والهندسية وفهم المستندات الهندسية واستخراج المعلومات، مع مجالات استكشافية مثل OCR والرؤية الحاسوبية والوكلاء وRevit، والعمل مع شركة هندسية في الإمارات على Revit وAutoCAD دون تكاملات إنتاجية مكتملة.
+- لا يوجد ذكاء اصطناعي موثق في نظام المقابلات (BackendInterviewPass) ولا في NRCP ولا في تطبيقات Android ولا في أعمال فريلانس محددة.

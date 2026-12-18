@@ -26,4 +26,4 @@ Backend REST APIs, interview scheduling and conflict-prevention logic, relationa
 No AI integration, numerical results or production-readiness claims are documented.
 
 ## الملخص العربي
-نظام تحسين تجربة المقابلات (BackendInterviewPass) مشروع جماعي بدأ في مايو 2026 ووصل إلى MVP. يدعم تنظيم التوظيف وجدولة المقابلات ومنع تعارض المواعيد وإدارة بيانات المتقدمين والتقييمات. ساهم عبد العزيز كمطور أنظمة خلفية باستخدام ASP.NET Core وEF Core وSQL Server وJWT والصلاحيات حسب الأدوار.
+نظام تحسين تجربة المقابلات (BackendInterviewPass) مشروع جماعي بدأ في مايو 2026 ووصل إلى MVP. يدعم تنظيم التوظيف وجدولة المقابلات ومنع تعارض المواعيد وإدارة بيانات المتقدمين والتقييمات. ساهم عبد العزيز كمطور أنظمة خلفية باستخدام ASP.NET Core وEF Core وSQL Server وJWT والصلاحيات حسب الأدوار. لا يتضمن المشروع دمجاً موثقاً للذكاء الاصطناعي.

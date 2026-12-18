@@ -1,4 +1,6 @@
 // Retrieval evaluation metrics. Pure functions over chunk ID lists; no I/O.
+import { LIMITATION_PATTERN } from "../../lib/assistant/answerability.mjs";
+
 //
 // Relevance grades for a query:
 //   2  chunk is a member of one of the query's evidence groups (verified supporting evidence)
@@ -38,6 +40,17 @@ export function ndcgAt(testCase, chunks, k, corpus) {
   return ideal === 0 ? null : dcg(chunks.map((c) => gradeFor(testCase, c))) / ideal;
 }
 
+/**
+ * Fraction of required facts present in the selected context. Each fact is "alt1|alt2|…" and is satisfied when any
+ * alternative occurs in the normalised context text. Facts are chunk-ID independent, so they compare indexes fairly.
+ */
+export function factCoverage(testCase, context, normalize) {
+  const facts = testCase.required_facts ?? [];
+  if (!facts.length) return null;
+  const text = normalize(context.map((c) => c.text ?? "").join("\n"));
+  return facts.filter((f) => f.split("|").some((alt) => text.includes(normalize(alt)))).length / facts.length;
+}
+
 const mean = (xs) => {
   const v = xs.filter((x) => x !== null && x !== undefined && !Number.isNaN(x));
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
@@ -47,7 +60,7 @@ const mean = (xs) => {
  * Scores one variant's outputs.
  * `outputs[i]` = { ranking: chunk[], context: chunk[], decision: "sufficient"|"weak"|"insufficient", timings }
  */
-export function summarize(cases, outputs, corpus) {
+export function summarize(cases, outputs, corpus, { normalize = (s) => s.toLowerCase() } = {}) {
   const per = cases.map((c, i) => {
     const o = outputs[i];
     const answerable = c.expected_behavior === "answer";
@@ -72,6 +85,8 @@ export function summarize(cases, outputs, corpus) {
       contextPrecision: answerable && o.context.length ? o.context.filter((x) => gradeFor(c, x) > 0).length / o.context.length : null,
       contextSize: o.context.length,
       multiComplete: answerable && c.evidence_groups.length > 1 ? (groupRecallAt(c, o.context, o.context.length || 1) === 1 && o.context.length > 0 ? 1 : 0) : null,
+      facts: answerable ? factCoverage(c, o.context, normalize) : null,
+      limitationInContext: c.expected_behavior === "unsupported" ? o.context.some((x) => LIMITATION_PATTERN.test(x.text ?? "")) : null,
       top: o.ranking.slice(0, 5).map((x) => x.chunkId),
       semanticTop: o.signals?.semanticTop ?? null,
       termCoverage: o.signals?.termCoverage ?? null,
@@ -97,6 +112,8 @@ export function summarize(cases, outputs, corpus) {
       contextPrecision: mean(ans.map((r) => r.contextPrecision)),
       avgContextSize: mean(ans.map((r) => r.contextSize)),
       multiDocComplete: mean(ans.map((r) => r.multiComplete)),
+      factCoverage: mean(ans.map((r) => r.facts)),
+      unsupportedWithLimitation: uns.length ? uns.filter((r) => r.limitationInContext).length / uns.length : null,
       oosFalseAcceptance: oos.length ? oos.filter((r) => r.usable).length / oos.length : null,
       oosCount: oos.length,
       inScopeFalseRejection: ans.length ? ans.filter((r) => !r.usable).length / ans.length : null,

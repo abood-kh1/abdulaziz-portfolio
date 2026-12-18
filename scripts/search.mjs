@@ -137,6 +137,9 @@ function print(r, runs) {
     console.log(`BM25 terms: ${q.lexicalTerms.map((t) => (t.weight === 1 ? t.term : `${t.term}×${t.weight}`)).join(" ")}`);
     const sg = r.signals;
     console.log(`Signals:    semanticTop ${sg.semanticTop?.toFixed(3) ?? "-"}, termCoverage ${sg.termCoverage.toFixed(2)}, agreement ${sg.agreement ?? "-"}, entity ${sg.entityMatch}, concept ${sg.conceptMatch}, ownerReference ${sg.ownerReference}`);
+    const an = r.answerability;
+    console.log(`Answerability: target ${an.questionTarget}${an.requestedDetail.length ? `, asks for ${an.requestedDetail.join("/")} (not verified by retrieval)` : ""}${an.limitations.length ? `, ${an.limitations.length} limitation statement(s) in evidence` : ""}`);
+    for (const l of an.limitations.slice(0, 3)) console.log(`    - ${l.chunkId}: ${l.text.slice(0, 140)}`);
     const t = r.timingsMs;
     console.log(`Stages:     preprocess ${ms(t.preprocess)}, embedding ${ms(t.embedding)}, lexical ${ms(t.lexical)} (parallel), semantic ${ms(t.semantic)}, fusion ${ms(t.fusion)}, selection ${ms(t.selection)}, gate ${ms(t.gate)}, total ${ms(t.total)}`);
   }

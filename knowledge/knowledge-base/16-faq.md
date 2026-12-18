@@ -338,11 +338,11 @@ Collaborative wedding hall discovery and booking platform in Gaza, including ava
 Canonical source IDs: 06.
 
 ## Q37: What was his role in Wesal?
-Backend Developer; APIs, business logic, bookings, availability, concurrency, authorization, messaging and AI assistant integration.
+Backend Developer; APIs, business logic, bookings, availability, double-booking (reservation conflict) prevention, concurrency, authorization, messaging and AI assistant integration.
 
 **العربية — ما دوره في وصال؟**
 
-Backend Developer، ساهم في APIs ومنطق الحجوزات والتزامن والتوافر والصلاحيات والتواصل ودمج مساعد ذكي.
+Backend Developer، ساهم في APIs ومنطق الحجوزات ومنع الحجز المزدوج وتعارض الحجوزات والتزامن والتوافر والصلاحيات والتواصل ودمج مساعد ذكي.
 
 Canonical source IDs: 06.
 

@@ -24,12 +24,12 @@ The backend separates API endpoints, services, business rules, access control an
 ## Booking and hall management
 Hall management covers information, pricing, capacity, operating hours, facilities and availability, with restricted management operations.
 Hourly booking supports hall-specific windows, whole-hour alignment, start/end validation, consecutive hourly slots, overlap detection, calculated availability and atomic reservation. Booking records and reserved slots are distinct.
-Concurrency: server-side validation, transactions, locking and atomic reservation operations address conflicting concurrent requests. PostgreSQL row locks were introduced into relevant workflows. Availability shown to a customer is not a guarantee until a transaction commits.
+How conflicting and concurrent requests are prevented from creating double bookings is described in "Reservation conflicts and double-booking prevention".
 External bookings: owners can register confirmed reservations from outside the platform, block associated slots, edit or cancel, prevent conflicts and maintain audit information. Subscription-related restrictions apply to new external bookings; this does not establish a complete payment system.
 Availability uses configured windows, reservations, reserved slots and business rules.
 
 ## Messaging, assistant and access control
-SignalR supports real-time communication, conversation management and unread message tracking. Access is validated at API and SignalR boundaries. Abdulaziz also developed or integrated an AI assistant into Wesal; specific assistant capabilities and its retrieval architecture are not documented in detail.
+SignalR supports real-time communication, conversation management and unread message tracking. Access is validated at API and SignalR boundaries. Abdulaziz also developed or integrated an AI assistant into Wesal (see "AI assistant"); specific assistant capabilities and its retrieval architecture are not documented in detail.
 Security work includes JWT, RBAC, resource ownership, hall/conversation access checks, input validation and server-side business rules. Complete security or certification is not claimed.
 
 ## Abdulaziz's contributions
@@ -37,4 +37,20 @@ Backend APIs, EF Core and relational database development, business logic, hourl
 The project is collaborative across backend, frontend, UI/UX and QA. No sole ownership or implementation is claimed. Tests have covered booking rules, conflicts, PostgreSQL integration, API contracts, authorization, external bookings and regression prevention; no numerical test results are approved.
 
 ## الملخص العربي
-وصال منصة جماعية لاكتشاف صالات الأفراح وحجزها في غزة. حالة المشروع Functional Prototype، ودور عبد العزيز Backend Developer. تشمل مساهماته APIs باستخدام ASP.NET Core وEF Core، إدارة الحجوزات بالساعة والتوافر، منع التعارض بالتزامن والمعاملات والأقفال، الحجوزات الخارجية، SignalR، الحماية والاختبارات ودمج مساعد ذكي. رابط العرض: https://wesal-platform-alpha.vercel.app/
+وصال منصة جماعية لاكتشاف صالات الأفراح وحجزها في غزة. حالة المشروع Functional Prototype، ودور عبد العزيز Backend Developer. تشمل مساهماته APIs باستخدام ASP.NET Core وEF Core، إدارة الحجوزات بالساعة والتوافر، منع الحجز المزدوج وتعارض الحجوزات بالتزامن والمعاملات والأقفال، الحجوزات الخارجية، SignalR والتواصل الفوري، الحماية والاختبارات ودمج مساعد ذكي. قاعدة البيانات: SQL Server في مراحل التطوير الأولى ثم PostgreSQL على Neon لاحقاً. رابط العرض: https://wesal-platform-alpha.vercel.app/
+
+## Reservation conflicts and double-booking prevention
+A double booking means two reservations confirmed for overlapping time on the same hall. Wesal's booking backend combines several documented measures to prevent it:
+- Validation: server-side checks of hall-specific booking windows, whole-hour alignment, start and end times, and consecutive hourly slots.
+- Overlap detection: a requested time is checked against existing reservations and reserved slots, including confirmed external bookings that owners register to block slots.
+- Concurrency control: transactions, locking and atomic reservation operations handle conflicting concurrent requests; PostgreSQL row locks were introduced into relevant workflows.
+- Consistency rule: availability shown to a customer is not a guarantee until the reservation transaction commits.
+- Testing: automated tests have covered booking rules, conflicts, PostgreSQL integration and regression prevention.
+Abdulaziz's documented contributions include the hourly booking architecture and validation, reservation conflict prevention, concurrency and atomic operations. The work is collaborative, and no numerical load or test results are approved.
+
+## منع الحجز المزدوج والتزامن في وصال
+الحجز المزدوج هو تأكيد حجزين لنفس القاعة في أوقات متداخلة. يمنعه الباك إند في وصال عبر: التحقق من الحجز على الخادم (نوافذ الحجز الخاصة بكل قاعة، والالتزام بالساعات الكاملة، وأوقات البداية والنهاية، والفترات المتتالية)؛ واكتشاف تداخل الحجوزات مع الحجوزات القائمة والفترات المحجوزة، بما فيها الحجوزات الخارجية التي يسجلها أصحاب القاعات؛ والتحكم بالتزامن عبر المعاملات (Transactions) والأقفال والعمليات الذرية (Atomic Operations)، مع إضافة أقفال الصفوف (Row Locks) في PostgreSQL ضمن مسارات العمل المعنية. التوافر الظاهر للعميل لا يُعد ضماناً حتى يتم تثبيت معاملة الحجز. غطّت الاختبارات الآلية قواعد الحجز والتعارضات. ساهم عبد العزيز في معمارية الحجز بالساعة والتحقق ومنع تعارض الحجوزات والتزامن والعمليات الذرية، ضمن عمل جماعي ودون نتائج رقمية معتمدة.
+
+## AI assistant
+Abdulaziz developed or integrated an AI assistant into Wesal, and AI assistant integration is listed among his Wesal contributions. It is the only AI component documented for Wesal. The assistant's specific capabilities, its AI model or provider, and whether it uses retrieval (RAG) are not documented and should not be inferred from his other projects.
+بالعربية: طوّر عبد العزيز أو دمج مساعداً ذكياً (AI Assistant) في منصة وصال، وهو مكوّن الذكاء الاصطناعي الوحيد الموثق في المشروع. لم تُوثَّق قدرات المساعد ولا النموذج أو المزود المستخدم ولا ما إذا كان يعتمد على الاسترجاع (RAG)، فلا تُستنتج من مشاريعه الأخرى.
