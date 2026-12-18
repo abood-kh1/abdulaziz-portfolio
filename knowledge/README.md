@@ -1,4 +1,4 @@
-# Abdulaziz Alkhazendar — Portfolio RAG Knowledge Base
+# Abdulaziz Khazendar — Portfolio RAG Knowledge Base
 
 Version: 1.0.0 | Owner review cutoff: 2026-12-18
 

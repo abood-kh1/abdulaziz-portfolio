@@ -1,0 +1,9 @@
+{
+  "note": "Frozen cases whose expected behaviour was overtaken by owner-confirmed facts (knowledge 1.2.0). The cases are NOT edited; strict results keep scoring them as frozen. The complementary view excludes them from unsupported-question metrics.",
+  "knowledgeVersion": "1.2.0",
+  "cases": {
+    "I052": { "query": "UAE company name", "was": "unsupported", "now": "answerable", "reason": "Owner confirmed BIM Home is the UAE-based company he works for." },
+    "I055": { "query": "SiteAware database", "was": "unsupported", "now": "answerable", "reason": "Owner confirmed PostgreSQL with pgvector." },
+    "I057": { "query": "Doctor Solution start", "was": "unsupported", "now": "answerable (approximate)", "reason": "Owner confirmed development started approximately July 2026." }
+  }
+}

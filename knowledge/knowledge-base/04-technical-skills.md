@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Alkhazendar — technical skills and competency levels
+# Abdulaziz Khazendar — technical skills and competency levels
 
 ## Primary professional specializations (self-reported)
 - Backend: C#, .NET, ASP.NET Core Web API, Entity Framework Core, LINQ, REST API design, dependency injection, middleware, business logic, authentication, authorization, JWT and SignalR.
@@ -23,7 +23,7 @@ source: "owner-reviewed portfolio knowledge"
 - Python and FastAPI.
 - JavaScript, TypeScript, HTML, CSS, Vite, browser APIs and Chrome extension development.
 - Java, Kotlin, native Android, React Native, Expo and Expo Router.
-- SQLite and ChromaDB.
+- SQLite, ChromaDB, and PostgreSQL with pgvector (SiteAware).
 - Unit, integration, API, browser, database and regression testing; debugging and AI evaluation.
 - Application security: authentication, authorization, RBAC, ownership and API access controls, IDOR prevention, input validation, privacy, secure API key management and prompt injection awareness.
 
@@ -36,4 +36,4 @@ Academic knowledge: distributed systems, virtualization, data structures and alg
 Primary specialization is a self-reported focus, not a standardized proficiency rating or expert-level mastery of every associated tool. Consult project documents for evidence of use.
 
 ## الملخص العربي
-التخصصات الأساسية: C# و.NET وASP.NET Core، قواعد البيانات العلائقية وSQL وSQL Server وPostgreSQL وEF Core مع تصميم العلاقات والترحيلات (Migrations) والمعاملات والتحكم بالتزامن وسلامة البيانات، هندسة RAG والنماذج اللغوية والمساعدين، هندسة البرمجيات والمعمارية، Git وGitHub والنشر السحابي. خبرة عملية: Python وFastAPI وJavaScript وTypeScript وJava وKotlin وAndroid وReact Native وExpo والاختبارات وأمن التطبيقات (المصادقة والصلاحيات وRBAC ومنع IDOR والتحقق من المدخلات)، إضافة إلى SQLite وChromaDB. المستوى في React وNext.js متوسط.
+التخصصات الأساسية: C# و.NET وASP.NET Core، قواعد البيانات العلائقية وSQL وSQL Server وPostgreSQL وEF Core مع تصميم العلاقات والترحيلات (Migrations) والمعاملات والتحكم بالتزامن وسلامة البيانات، هندسة RAG والنماذج اللغوية والمساعدين، هندسة البرمجيات والمعمارية، Git وGitHub والنشر السحابي. خبرة عملية: Python وFastAPI وJavaScript وTypeScript وJava وKotlin وAndroid وReact Native وExpo والاختبارات وأمن التطبيقات (المصادقة والصلاحيات وRBAC ومنع IDOR والتحقق من المدخلات)، إضافة إلى SQLite وChromaDB وPostgreSQL مع pgvector. المستوى في React وNext.js متوسط.

@@ -9,11 +9,11 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Frequently Asked Questions — Abdulaziz Alkhazendar
+# Frequently Asked Questions — Abdulaziz Khazendar
 
 These bilingual reference answers are derived from the canonical documents. Source IDs identify the canonical documents.
 
-## Q01: Who is Abdulaziz Alkhazendar?
+## Q01: Who is Abdulaziz Khazendar?
 A Backend Developer & AI Engineer based in Gaza, Palestine, specializing in backend engineering and applied AI.
 
 **العربية — من هو عبد العزيز الخزندار؟**
@@ -86,31 +86,31 @@ SiteAware، منصة تتعلم المواقع وتقدم المساعدة ال�
 Canonical source IDs: 05.
 
 ## Q09: Where does he currently work?
-As of December 2026, he works at BIM Home as Software & AI Engineer, contributes to Doctor Solution as Backend Developer & AI Engineer, and undertakes freelance projects.
+As of December 2026, he works at BIM Home, a UAE-based company, as Software & AI Engineer on its product BIMROBOTS, and undertakes freelance projects. His Doctor Solution work (Backend Developer & AI Engineer) ran from about July to December 2026 and is completed.
 
 **العربية — أين يعمل حالياً؟**
 
-يعمل في BIM Home مهندس برمجيات وذكاء اصطناعي، ويساهم في Doctor Solution كمطور أنظمة خلفية ومهندس ذكاء اصطناعي، ويشارك في العمل الحر، وفق معلومات ديسمبر 2026.
+يعمل في BIM Home، وهي شركة مقرها الإمارات، مهندس برمجيات وذكاء اصطناعي على منتجها BIMROBOTS، ويشارك في العمل الحر، وفق معلومات ديسمبر 2026. عمله في Doctor Solution امتد من حوالي يوليو حتى ديسمبر 2026 واكتمل.
 
 Canonical source IDs: 03.
 
 ## Q10: What does he do at BIM Home?
-Integrates AI into technical solutions and modernizes engineering workflows. His broader current engineering work includes Revit and AutoCAD integration initiatives.
+He works on BIMROBOTS, BIM Home's product, integrating AI into technical and engineering solutions, including Revit and AutoCAD integration initiatives.
 
 **العربية — ما عمله في BIM Home؟**
 
-دمج الذكاء الاصطناعي في الحلول التقنية وتحديث سير العمل الهندسي. يشمل عمله الهندسي الجاري مبادرات دمج Revit وAutoCAD.
+يعمل على منتج BIMROBOTS التابع لـ BIM Home، ويدمج الذكاء الاصطناعي في الحلول التقنية والهندسية، بما في ذلك مبادرات دمج Revit وAutoCAD.
 
 Canonical source IDs: 03.
 
 ## Q11: Does he work with international companies?
-He confirmed working with an engineering company in the UAE on AI integration. The relationship to BIM Home is unspecified.
+Yes. BIM Home, where he works on the BIMROBOTS product, is a UAE-based company.
 
 **العربية — هل يعمل مع شركات خارج فلسطين؟**
 
-نعم، أكد العمل مع شركة هندسية في الإمارات لدمج الذكاء الاصطناعي، دون تحديد علاقتها بـ BIM Home.
+نعم، يعمل في BIM Home، وهي شركة مقرها الإمارات، على منتج BIMROBOTS.
 
-Canonical source IDs: 13.
+Canonical source IDs: 03,13.
 
 ## Q12: Does he have freelance experience?
 Yes, multiple engagements, with a documented start of June 1, 2026.
@@ -149,13 +149,13 @@ Yes, practical Python/FastAPI experience in AI-powered backend applications.
 Canonical source IDs: 04.
 
 ## Q16: What databases has he worked with?
-SQL Server, PostgreSQL, SQLite and ChromaDB in relevant projects.
+SQL Server, PostgreSQL (including pgvector in SiteAware), SQLite and ChromaDB in relevant projects.
 
 **العربية — ما قواعد البيانات التي استخدمها؟**
 
-SQL Server وPostgreSQL وSQLite وChromaDB ضمن المشاريع ذات الصلة.
+SQL Server وPostgreSQL (مع pgvector في SiteAware) وSQLite وChromaDB ضمن المشاريع ذات الصلة.
 
-Canonical source IDs: 04.
+Canonical source IDs: 04,05.
 
 ## Q17: Does he have experience with real-time applications?
 Yes, SignalR and messaging in Wesal.
@@ -221,11 +221,11 @@ Yes, SiteAware is the documented primary example of retrieval, semantic search, 
 Canonical source IDs: 05.
 
 ## Q24: Has he developed AI assistants?
-Yes, in SiteAware, Wesal, Doctor Solution and other websites whose details are not documented.
+Yes, in SiteAware, Wesal (the Mabrouk assistant), Doctor Solution and other websites whose details are not documented.
 
 **العربية — هل طور مساعدين أذكياء؟**
 
-نعم، في SiteAware ووصال وDoctor Solution ومواقع أخرى غير موثقة التفاصيل.
+نعم، في SiteAware ووصال (المساعد مبروك) وDoctor Solution ومواقع أخرى غير موثقة التفاصيل.
 
 Canonical source IDs: 13.
 
@@ -257,11 +257,11 @@ Practical experience coordinating agents for analysis, prompts, implementation, 
 Canonical source IDs: 13.
 
 ## Q28: Does he integrate AI into engineering software?
-Yes, ongoing AI integration work involving Revit and AutoCAD with an engineering company in the UAE. Completed integrations and metrics are not public.
+Yes, ongoing AI integration work involving Revit and AutoCAD at BIM Home, a UAE-based company. Completed integrations and metrics are not public.
 
 **العربية — هل يدمج AI مع البرامج الهندسية؟**
 
-نعم، يعمل مع شركة هندسية في الإمارات على دمج AI مع Revit وAutoCAD، دون نتائج نهائية منشورة.
+نعم، يعمل في BIM Home (شركة في الإمارات) على دمج AI مع Revit وAutoCAD، دون نتائج نهائية منشورة.
 
 Canonical source IDs: 13.
 
@@ -329,20 +329,20 @@ Functional Prototype حتى 18 ديسمبر 2026.
 Canonical source IDs: 05.
 
 ## Q36: What is Wesal?
-Collaborative wedding hall discovery and booking platform in Gaza, including availability, reservations, communication and AI assistant integration.
+Collaborative wedding hall discovery and booking platform in Gaza, including availability, reservations, communication and the Mabrouk AI assistant for visitors.
 
 **العربية — ما هو وصال؟**
 
-منصة جماعية لاكتشاف صالات الأفراح وحجزها في غزة وإدارة التوافر والتواصل ودمج مساعد ذكي.
+منصة جماعية لاكتشاف صالات الأفراح وحجزها في غزة وإدارة التوافر والتواصل، مع المساعد الذكي مبروك للزوار.
 
 Canonical source IDs: 06.
 
 ## Q37: What was his role in Wesal?
-Backend Developer; APIs, business logic, bookings, availability, double-booking (reservation conflict) prevention, concurrency, authorization, messaging and AI assistant integration.
+Backend Developer; APIs, business logic, bookings, availability, double-booking (reservation conflict) prevention, concurrency, authorization, messaging and integration of the Mabrouk AI assistant.
 
 **العربية — ما دوره في وصال؟**
 
-Backend Developer، ساهم في APIs ومنطق الحجوزات ومنع الحجز المزدوج وتعارض الحجوزات والتزامن والتوافر والصلاحيات والتواصل ودمج مساعد ذكي.
+Backend Developer، ساهم في APIs ومنطق الحجوزات ومنع الحجز المزدوج وتعارض الحجوزات والتزامن والتوافر والصلاحيات والتواصل ودمج المساعد الذكي مبروك.
 
 Canonical source IDs: 06.
 
@@ -356,11 +356,11 @@ https://wesal-platform-alpha.vercel.app/
 Canonical source IDs: 06.
 
 ## Q39: What is Doctor Solution?
-AI educational platform for translation, explanation, educational material analysis, assessment preparation, contextual assistance and offline study.
+AI educational platform for translation, explanation, educational material analysis, assessment preparation, contextual assistance and offline study; developed from about July to December 2026 and completed.
 
 **العربية — ما هو Doctor Solution؟**
 
-منصة تعليمية مدعومة بالذكاء الاصطناعي لترجمة المحاضرات وشرحها وتحليلها والتحضير للامتحانات والمساعدة والدراسة دون إنترنت.
+منصة تعليمية مدعومة بالذكاء الاصطناعي لترجمة المحاضرات وشرحها وتحليلها والتحضير للامتحانات والمساعدة والدراسة دون إنترنت؛ طُوّرت من حوالي يوليو حتى ديسمبر 2026 واكتملت.
 
 Canonical source IDs: 11.
 

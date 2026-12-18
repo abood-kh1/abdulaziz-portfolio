@@ -206,3 +206,57 @@ describe("enhanced knowledge on the real index (lexical mode, no API calls)", ()
     }
   });
 });
+
+describe("owner-confirmed knowledge (1.2.0)", () => {
+  const all = chunks.map((c) => c.text).join("\n");
+  const doc = (p) => chunks.filter((c) => c.docId.startsWith(p)).map((c) => c.text).join("\n");
+  test("owner name is spelled consistently", () => {
+    assert.doesNotMatch(all, /Alkhazendar|Abdulaziaz/);
+    assert.match(doc("01"), /Abdulaziz Khazendar \(عبد العزيز الخزندار\)/);
+  });
+  test("Mabrouk: user-facing capabilities only, no provider/model, no claimed actions", () => {
+    const sec = chunks.find((c) => c.chunkId === "06-wesal#10-ai-assistant").text;
+    for (const t of ["Mabrouk", "مبروك", "wedding halls", "photographers", "navigate"]) assert.ok(sec.includes(t), t);
+    assert.doesNotMatch(sec, /Gemini|OpenAI|GPT|Claude|pgvector/);
+    assert.match(sec, /not documented to execute bookings, payments/);
+  });
+  test("SiteAware database is PostgreSQL with pgvector; the old 'not confirmed' wording is gone", () => {
+    assert.match(doc("05"), /PostgreSQL with the pgvector extension/);
+    assert.doesNotMatch(doc("05"), /database technologies were not confirmed/);
+  });
+  test("BIM Home is the UAE employer and BIMROBOTS its product, never a separate employer", () => {
+    assert.match(doc("03"), /Employer: BIM Home, a UAE-based company\. Product: BIMROBOTS/);
+    assert.match(doc("03"), /BIMROBOTS is a product, not a separate employer/);
+    assert.doesNotMatch(all, /relationship between (this engagement|the two engagements) and BIM Home|relationship to BIM Home is unspecified/);
+  });
+  test("Doctor Solution: about July–December 2026, completed; no exact dates invented", () => {
+    assert.match(doc("11"), /approximately July 2026 and was completed in December 2026, about five months; status: Completed/);
+    assert.doesNotMatch(doc("11"), /Active Development|قيد التطوير/);
+    assert.doesNotMatch(doc("11"), /July \d{1,2},|\d{1,2} July/);
+  });
+});
+
+describe("Palestinian dialect regressions (lexical mode, no API calls)", () => {
+  const run = (query, previous = []) => retrieveEvidence({ query, previous, index, config: { mode: "lexical" } });
+  for (const q of ["وين بشتغل هلأ عبد العزيز؟", "وين شغال هلأ؟", "وين بيشتغل حالياً؟", "شو شغله هلا؟"]) {
+    test(`current-work question is answered with BIM Home evidence: ${q}`, async () => {
+      const r = await run(q);
+      assert.notEqual(r.status, "insufficient", r.reasons.join(","));
+      assert.ok(r.evidence.slice(0, 5).some((x) => x.chunkId.startsWith("03-work-experience#01") || x.chunkId === "16-faq#q09"), r.evidence.map((x) => x.chunkId).join(", "));
+    });
+  }
+  const wesal = [{ role: "user", content: "شو هو مشروع وصال؟" }];
+  for (const q of ["طيب وفي اله رابط؟", "في الو رابط؟", "طيب والها رابط تجريبي؟"]) {
+    test(`dialect back-reference keeps the Wesal subject: ${q}`, async () => {
+      const a = analyzeQuery(q, wesal);
+      assert.deepEqual(a.carriedEntities.map((e) => e.id), ["wesal"]);
+      const r = await run(q, wesal);
+      assert.ok(r.evidence.length > 0, r.reasons.join(","));
+      assert.ok(r.evidence.slice(0, 3).every((x) => x.docId === "06-wesal" || x.chunkId.startsWith("16-faq#q3")), r.evidence.map((x) => x.chunkId).join(", "));
+    });
+  }
+  test("a dialect pronoun without an earlier project carries nothing", () => {
+    assert.deepEqual(analyzeQuery("في الو رابط؟").carriedEntities, []);
+    assert.deepEqual(analyzeQuery("طيب وفي اله رابط؟", [{ role: "user", content: "مين عبد العزيز؟" }]).carriedEntities, []);
+  });
+});

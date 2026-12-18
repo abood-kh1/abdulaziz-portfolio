@@ -11,7 +11,9 @@
     "kb:embed": "node scripts/build-index.mjs --embed",
     "kb:test": "node --test scripts/test/*.test.mjs",
     "kb:search": "node scripts/search.mjs",
-    "kb:evaluate": "node scripts/evaluate.mjs"
+    "kb:evaluate": "node scripts/evaluate.mjs",
+    "kb:ask": "node scripts/ask.mjs",
+    "kb:evaluate-answers": "node scripts/evaluate-answers.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",

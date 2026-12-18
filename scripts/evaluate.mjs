@@ -34,6 +34,8 @@ const DATASETS = {
   independent: join(ROOT, "evaluation", "independent-eval.jsonl"),
 };
 const SUCCESSORS = join(ROOT, "evaluation", "chunk-successors.json");
+const SUPPLEMENTS = join(ROOT, "evaluation", "evidence-supplements.json");
+const SUPERSEDED = join(ROOT, "evaluation", "superseded-expectations.json");
 const CACHE = join(ROOT, "evaluation", ".cache", "query-embeddings.json");
 
 const args = process.argv.slice(2);
@@ -46,6 +48,9 @@ if (!DATASETS[datasetName]) throw new Error("--dataset must be original or indep
 const split = opt("--split", "dev");
 const variantNames = opt("--variants", Object.keys(VARIANTS).join(",")).split(",");
 const verbose = args.includes("--verbose");
+// --evidence: complementary evidence-based view. Groups also accept declared supplements (new sections that restate a
+// group's source chunks), and cases superseded by owner-confirmed facts are dropped. Strict metrics are the default.
+const evidenceView = args.includes("--evidence");
 const offline = args.includes("--offline");
 const live = args.includes("--live");
 for (const v of variantNames) if (!VARIANTS[v]) throw new Error(`unknown variant ${v}; have ${Object.keys(VARIANTS).join(", ")}`);
@@ -60,15 +65,19 @@ const withSuccessors = (group) => {
   const present = expanded.filter((id) => inIndex.has(id));
   return present.length ? present : expanded;
 };
+const supplements = evidenceView && existsSync(SUPPLEMENTS) ? JSON.parse(readFileSync(SUPPLEMENTS, "utf8")).supplements : {};
+const superseded = evidenceView && existsSync(SUPERSEDED) ? JSON.parse(readFileSync(SUPERSEDED, "utf8")).cases : {};
+const withSupplements = (group) => [...group, ...Object.entries(supplements).filter(([id, s]) => inIndex.has(id) && s.restates.some((src) => group.includes(src))).map(([id]) => id)];
 const cases = readFileSync(DATASETS[datasetName], "utf8")
   .split("\n")
   .filter(Boolean)
   .map((l) => JSON.parse(l))
   .filter((c) => split === "all" || c.split === split)
+  .filter((c) => !superseded[c.id])
   .map((c) => ({
     ...c,
     previous: typeof c.previous === "string" ? [{ role: "user", content: c.previous }] : c.previous,
-    evidence_groups: c.evidence_groups.map(withSuccessors),
+    evidence_groups: c.evidence_groups.map(withSuccessors).map(withSupplements),
     required_facts: c.required_facts ?? [],
   }));
 const missingIds = [...new Set(cases.flatMap((c) => c.evidence_groups.flat()))].filter((id) => !inIndex.has(id));
@@ -122,7 +131,7 @@ if (stats.apiCalls) {
 // ---------- report ----------
 const pct = (x) => (x === null || x === undefined ? "  -  " : `${(x * 100).toFixed(1).padStart(5)}`);
 const num = (x) => (x === null || x === undefined ? "  -  " : x.toFixed(3));
-console.log(`Dataset: ${datasetName}  Index: ${index.model}, ${corpus.length} chunks\nSplit: ${split} (${cases.length} queries: ${cases.filter((c) => c.expected_behavior === "answer").length} answerable, ${cases.filter((c) => c.expected_behavior === "unsupported").length} unsupported, ${cases.filter((c) => c.expected_behavior === "out_of_scope").length} out of scope)`);
+console.log(`Dataset: ${datasetName}${evidenceView ? " (evidence-based view: supplements on, superseded cases excluded)" : " (strict)"}  Index: ${index.model}, ${corpus.length} chunks\nSplit: ${split} (${cases.length} queries: ${cases.filter((c) => c.expected_behavior === "answer").length} answerable, ${cases.filter((c) => c.expected_behavior === "unsupported").length} unsupported, ${cases.filter((c) => c.expected_behavior === "out_of_scope").length} out of scope)`);
 console.log(`Embeddings: ${stats.cacheHits} cached, ${stats.apiCalls} API calls${stats.apiCalls ? `, ${stats.tokens} tokens, median ${median(stats.apiMs).toFixed(0)} ms, p95 ${pct95(stats.apiMs).toFixed(0)} ms` : ""}`);
 console.log("");
 const header = "variant".padEnd(22) + "R@3    R@5    R@8    fullR@5 P@5    MRR    nDCG@8 ctxCov ctxPrec ctxN  multi  facts  OOS-FA inFR";

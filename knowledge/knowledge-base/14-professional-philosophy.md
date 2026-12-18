@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Alkhazendar — professional philosophy
+# Abdulaziz Khazendar — professional philosophy
 
 ## Owner-approved principles
 1. Understand the problem and clarify requirements before implementation or technology selection.

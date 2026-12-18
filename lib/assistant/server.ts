@@ -1,5 +1,5 @@
-// Server-only entry point for retrieval. Importing this from a Client Component fails the build, so the index,
-// the OpenAI client and the API key never reach the browser.
+// Server-only entry point for retrieval and grounded answers. Importing this from a Client Component fails the build,
+// so the index, the OpenAI clients and the API key never reach the browser.
 import "server-only";
 
 import path from "node:path";
@@ -9,22 +9,38 @@ import { createEmbeddingCache, withEmbeddingCache } from "./embedding-cache.mjs"
 import { loadIndex } from "./index-store.mjs";
 import { retrieveEvidence, RetrievalError } from "./pipeline.mjs";
 import { createOpenAIEmbedder } from "./query-embedding.mjs";
+import { answerConfigFromEnv, answerQuestion } from "./answer.mjs";
+import { createOpenAIGenerator } from "./generator.mjs";
+import type { AssistantPublicResponse, AssistantResult, ConversationTurn } from "./types";
 
 export { RetrievalError };
-export type Turn = { role: "user" | "assistant"; content: string };
+export type Turn = ConversationTurn;
 export type RetrievalOverrides = Parameters<typeof retrieveEvidence>[0]["config"];
+export type { AssistantPublicResponse, AssistantResult };
 
 const INDEX_PATH = path.join(process.cwd(), "lib", "assistant", "index.json");
 
-// One client per server process: its HTTP agent keeps connections to the API alive between requests.
-let client: OpenAI | null = null;
+// One client per purpose and server process: their HTTP agents keep connections alive between requests.
+let embeddingClient: OpenAI | null = null;
+let generationClient: OpenAI | null = null;
 const cache = createEmbeddingCache({ maxEntries: RETRIEVAL_CONFIG.embedding.cacheSize, ttlMs: RETRIEVAL_CONFIG.embedding.cacheTtlMs });
 
-function getClient(): OpenAI | null {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) return null;
-  client ??= new OpenAI({ apiKey, maxRetries: RETRIEVAL_CONFIG.embedding.maxRetries, timeout: RETRIEVAL_CONFIG.embedding.timeoutMs });
-  return client;
+const apiKey = () => process.env.OPENAI_API_KEY?.trim() || null;
+
+function getEmbedder(index: ReturnType<typeof loadIndex>) {
+  const key = apiKey();
+  if (!key) return undefined;
+  embeddingClient ??= new OpenAI({ apiKey: key, maxRetries: RETRIEVAL_CONFIG.embedding.maxRetries, timeout: RETRIEVAL_CONFIG.embedding.timeoutMs });
+  return withEmbeddingCache(createOpenAIEmbedder(embeddingClient, { model: index.model, dimensions: index.dimensions }), cache, { model: index.model, dimensions: index.dimensions });
+}
+
+function loadCheckedIndex() {
+  const index = loadIndex(INDEX_PATH);
+  const configuredModel = process.env.OPENAI_EMBEDDING_MODEL?.trim();
+  if (configuredModel && configuredModel !== index.model) {
+    throw new RetrievalError("model_mismatch", `OPENAI_EMBEDDING_MODEL is ${configuredModel} but the index was built with ${index.model}`);
+  }
+  return index;
 }
 
 /**
@@ -33,14 +49,20 @@ function getClient(): OpenAI | null {
  * EMBEDDING_UNAVAILABLE instead of failing.
  */
 export async function retrieveContext(query: string, previous: Turn[] = [], config: RetrievalOverrides = {}) {
-  const index = loadIndex(INDEX_PATH);
-  const configuredModel = process.env.OPENAI_EMBEDDING_MODEL?.trim();
-  if (configuredModel && configuredModel !== index.model) {
-    throw new RetrievalError("model_mismatch", `OPENAI_EMBEDDING_MODEL is ${configuredModel} but the index was built with ${index.model}`);
-  }
-  const c = getClient();
-  const embed = c
-    ? withEmbeddingCache(createOpenAIEmbedder(c, { model: index.model, dimensions: index.dimensions }), cache, { model: index.model, dimensions: index.dimensions })
-    : undefined;
-  return retrieveEvidence({ query, previous, index, embed, config });
+  const index = loadCheckedIndex();
+  return retrieveEvidence({ query, previous, index, embed: getEmbedder(index), config });
+}
+
+/**
+ * Grounded answer for a visitor message. Returns `{ public, internal }`: send only `public` to the browser and keep
+ * `internal` (evidence IDs, grounding diagnostics, timings, usage) on the server. Conversation history is supplied by
+ * the caller and is not stored.
+ */
+export async function askAssistant(message: string, history: Turn[] = []): Promise<AssistantResult> {
+  const index = loadCheckedIndex();
+  const cfg = answerConfigFromEnv(process.env);
+  const key = apiKey();
+  if (key) generationClient ??= new OpenAI({ apiKey: key, maxRetries: cfg.maxRetries, timeout: cfg.timeoutMs });
+  const generate = generationClient ? createOpenAIGenerator(generationClient, cfg) : undefined;
+  return answerQuestion({ message, history, index, embed: getEmbedder(index), generate, config: cfg }) as Promise<AssistantResult>;
 }

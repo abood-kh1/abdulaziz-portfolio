@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "knowledge_version": "1.1.0",
+  "knowledge_version": "1.2.0",
   "reviewed_as_of": "2026-12-18",
   "index_scope": "knowledge-base",
   "documents": [
@@ -9,74 +9,78 @@
       "title": "Personal Profile",
       "category": "profile",
       "path": "knowledge-base/01-personal-profile.md",
-      "sha256": "7819369ed952d644d3ee567578101ac37bd7de1794a9445d7e79458291f645bd",
-      "bytes": 2479,
+      "sha256": "d1168b1407f930dfd75a2dcf59daae9d17a2f0b69bc6e832e20156568d882838",
+      "bytes": 2475,
       "source_authority": "canonical",
       "status": "owner-approved",
       "visibility": "public-professional",
-      "revision": "1.1.0",
-      "revision_note": "Arabic summary now names the specialization, as in the English text."
+      "revision": "1.2.0",
+      "revision_note": "Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "02-education",
       "title": "Education",
       "category": "education",
       "path": "knowledge-base/02-education.md",
-      "sha256": "07b15e60506979cea321e3479dae480bde9857ad1d60f6a34bf197a3daa55129",
-      "bytes": 1853,
+      "sha256": "e870e0d78bd7ec5796edef3541d0af91c23e424d7c3969f12d2499bd71cac732",
+      "bytes": 1851,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.2.0",
+      "revision_note": "Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "03-work-experience",
       "title": "Work Experience",
       "category": "experience",
       "path": "knowledge-base/03-work-experience.md",
-      "sha256": "e873d12128ae52c716f680caef76d63c960959ebb0b563ac25d5486ad1280fd5",
-      "bytes": 3287,
+      "sha256": "fb49778f10a9556b31393a258e0be5b1f9f8a2357792a14426382c647eb0b50b",
+      "bytes": 3651,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.2.0",
+      "revision_note": "Owner-confirmed: BIM Home is the UAE-based employer, BIMROBOTS its product; Doctor Solution about July–December 2026, completed. Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "04-technical-skills",
       "title": "Technical Skills",
       "category": "skills",
       "path": "knowledge-base/04-technical-skills.md",
-      "sha256": "6d60e0fde9e255acbb7c4c4715e075fa6c77c745efbcd30fe55d268aed49e067",
-      "bytes": 3412,
+      "sha256": "11b05d920fa519723f82f29d33fcb5246e88f67b6d530aaaed3aaf1fa26c11da",
+      "bytes": 3476,
       "source_authority": "canonical",
       "status": "owner-approved",
       "visibility": "public-professional",
-      "revision": "1.1.0",
-      "revision_note": "Arabic summary gains the database, concurrency and application-security terms already listed in English."
+      "revision": "1.2.0",
+      "revision_note": "Owner-confirmed: PostgreSQL with pgvector (SiteAware). Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "05-siteaware",
       "title": "SiteAware",
       "category": "project",
       "path": "knowledge-base/05-siteaware.md",
-      "sha256": "25119685d374b6d527b82078dea98ce996b77af175b30000e46d4238fae9949a",
-      "bytes": 5925,
+      "sha256": "8f5d670180538b28e82376e7e2cce258d33c6d55594146c2320c655a65c750fc",
+      "bytes": 6054,
       "source_authority": "canonical",
       "status": "owner-approved",
       "visibility": "public-professional",
-      "revision": "1.1.0",
-      "revision_note": "Arabic summary gains Gemini, RAG pipeline and stack terms already documented in English."
+      "revision": "1.2.0",
+      "revision_note": "Owner-confirmed: database is PostgreSQL with pgvector. Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "06-wesal",
       "title": "Wesal",
       "category": "project",
       "path": "knowledge-base/06-wesal.md",
-      "sha256": "2648f54229170bbd938c8f5dc7fb9cc0e4f688d37b9de844ab0db3218482585d",
-      "bytes": 7672,
+      "sha256": "33d54b37ba333c2f6cafc010806daba57a5c56dfeaaff630625ab92bd953a62d",
+      "bytes": 8448,
       "source_authority": "canonical",
       "status": "owner-approved",
       "visibility": "public-professional",
-      "revision": "1.1.0",
-      "revision_note": "Conflict/concurrency evidence moved from 'Booking and hall management' into 'Reservation conflicts and double-booking prevention' (+ Arabic section); dedicated 'AI assistant' section; Arabic summary gains database and double-booking terms."
+      "revision": "1.2.0",
+      "revision_note": "Owner-confirmed: Mabrouk (مبروك) AI assistant and its user-facing capabilities; internals not disclosed. Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "07-interview-system",
@@ -107,99 +111,114 @@
       "title": "Agent Prompt Architect",
       "category": "project",
       "path": "knowledge-base/09-agent-prompt-architect.md",
-      "sha256": "e384eb7a033c252faa7b521c2fd19103ad2a60284c111ba627fbcaad494772c3",
-      "bytes": 3254,
+      "sha256": "a02ae656ee1b3f1878a67d2508c04fe94e4759a76a94d9c0d28536e7a34bf3e9",
+      "bytes": 3252,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.2.0",
+      "revision_note": "Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "10-mobile-projects",
       "title": "Mobile Projects",
       "category": "project",
       "path": "knowledge-base/10-mobile-projects.md",
-      "sha256": "fe6f47ca9ce9272479aa2973360fefd6888f2f8c84bc6ae3da44d9aaaac98fc8",
-      "bytes": 2239,
+      "sha256": "ea2f294439f259303fb5e7af74ea55dd432d144e9cba8d791d390528610523b3",
+      "bytes": 2237,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.2.0",
+      "revision_note": "Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "11-doctor-solution",
       "title": "Doctor Solution",
       "category": "project",
       "path": "knowledge-base/11-doctor-solution.md",
-      "sha256": "44779a6f540214be0e89c6644e1ee60eb4ae70e24f8a9458e0981654218c8aad",
-      "bytes": 4095,
+      "sha256": "a28c8374ec32ff9bedbd18f9a24e6d3afc52808588038b7978a27e0048107cad",
+      "bytes": 4258,
       "source_authority": "canonical",
       "status": "owner-approved",
       "visibility": "public-professional",
-      "revision": "1.1.0",
-      "revision_note": "Arabic summary gains stack and document-type terms already documented in English."
+      "revision": "1.2.0",
+      "revision_note": "Owner-confirmed: development about July–December 2026; status Completed. Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "12-leadership",
       "title": "Leadership",
       "category": "leadership",
       "path": "knowledge-base/12-leadership.md",
-      "sha256": "7b1d16b20d03bbeaabf138d7fddb53ab98eafb55756cd35449060819ca20d876",
-      "bytes": 1955,
+      "sha256": "46e4916971ffd1afa268662907e3a6fe6209d3db0d490857335a11662ce144f6",
+      "bytes": 1953,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.2.0",
+      "revision_note": "Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "13-ai-engineering",
       "title": "AI Engineering",
       "category": "skills",
       "path": "knowledge-base/13-ai-engineering.md",
-      "sha256": "65e24de14e31cbc2c61769249c0118d230b83e01abd776c54351997f8f29f1eb",
-      "bytes": 7964,
+      "sha256": "5794643f526fde14701067e8ed73aacf2e6f124ea85d14535754b0c1e565c5d8",
+      "bytes": 8122,
       "source_authority": "canonical",
       "status": "owner-approved",
       "visibility": "public-professional",
-      "revision": "1.1.0",
-      "revision_note": "New 'AI work by project' section and Arabic counterpart, consolidating facts from documents 03, 05, 06, 09, 11."
+      "revision": "1.2.0",
+      "revision_note": "Owner-confirmed updates for Mabrouk, pgvector, BIM Home/BIMROBOTS and Doctor Solution. Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "14-professional-philosophy",
       "title": "Professional Philosophy",
       "category": "philosophy",
       "path": "knowledge-base/14-professional-philosophy.md",
-      "sha256": "940a4fd3ba5e5533025661f21e276259c50aa818355978b574aedda2d0b9ba64",
-      "bytes": 2376,
+      "sha256": "5ee18c0a85de5cb26bfb0ac03cdbb33ce140a446070e2941b3220a33fa576684",
+      "bytes": 2374,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.2.0",
+      "revision_note": "Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "15-contact",
       "title": "Contact",
       "category": "contact",
       "path": "knowledge-base/15-contact.md",
-      "sha256": "4e81edfaea389fca27b603f7b8c22663fae42eb505f26ba4bf2b248faaa43bba",
-      "bytes": 1695,
+      "sha256": "84c74e71cb9b1cf272d22c0e0b0cfa46e335fe6cfaffada992615f5cafdacd83",
+      "bytes": 1818,
       "source_authority": "canonical",
       "status": "owner-approved",
-      "visibility": "public-professional"
+      "visibility": "public-professional",
+      "revision": "1.2.0",
+      "revision_note": "Owner explicitly authorizes sharing email and WhatsApp. Owner name spelled Abdulaziz Khazendar."
     },
     {
       "id": "16-faq",
       "title": "Frequently Asked Questions",
       "category": "faq",
       "path": "knowledge-base/16-faq.md",
-      "sha256": "2e11ca466ad7543cef612af7d2c493befba18c350059098f4e76fb9ab0a5ecfe",
-      "bytes": 24272,
+      "sha256": "c0f72b84f0bbad10ca7146007ba233692fae931692cba69a157534a6ec2bc56a",
+      "bytes": 24669,
       "source_authority": "derived",
       "status": "owner-approved",
       "visibility": "public-professional",
-      "revision": "1.1.0",
-      "revision_note": "Q37 mentions double-booking prevention (canonical: 06)."
+      "revision": "1.2.0",
+      "revision_note": "Synced with owner-confirmed updates (Q01, Q09–Q11, Q16, Q24, Q28, Q36, Q37, Q39). Owner name spelled Abdulaziz Khazendar."
     }
   ],
   "revision_1_1_0": {
     "date": "2026-12-18",
     "type": "editorial restructuring and translation of owner-approved facts; no new facts",
-    "owner_review": "pending"
+    "owner_review": "superseded by 1.2.0 owner clarifications"
+  },
+  "revision_1_2_0": {
+    "date": "2026-12-18",
+    "type": "owner-confirmed factual updates and approvals",
+    "source": "owner clarifications for Phase 5B finalization"
   }
 }

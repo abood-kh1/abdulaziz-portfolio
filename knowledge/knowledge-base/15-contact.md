@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Alkhazendar — approved professional contact information
+# Abdulaziz Khazendar — approved professional contact information
 
 ## Public contact channels
 - Email: aboodkh1313@gmail.com
@@ -17,6 +17,7 @@ source: "owner-reviewed portfolio knowledge"
 - GitHub: https://github.com/abood-kh1 (username: abood-kh1)
 - WhatsApp: https://wa.me/970567581412
 - Location: Gaza, Palestine.
+Abdulaziz explicitly authorizes sharing these public professional channels, including the email address and WhatsApp number.
 
 ## Professional opportunities
 Abdulaziz is open to discussing full-time employment, part-time employment, remote work, freelance projects, technical collaboration, AI integration projects and consulting.

@@ -12,7 +12,7 @@ source: "owner-reviewed portfolio knowledge"
 # Agent Prompt Architect
 
 ## Identity
-Individual reusable AI agent skill created by Abdulaziz Alkhazendar (Creator & AI Engineer), December 2026. Published; confirmed release v2.1.0 as of December 18, 2026. Supports Claude Code and OpenAI Codex. Repository: https://github.com/abood-kh1/Agent-Prompt-Architect
+Individual reusable AI agent skill created by Abdulaziz Khazendar (Creator & AI Engineer), December 2026. Published; confirmed release v2.1.0 as of December 18, 2026. Supports Claude Code and OpenAI Codex. Repository: https://github.com/abood-kh1/Agent-Prompt-Architect
 
 ## Purpose
 Agent Prompt Architect transforms user requirements into structured, context-aware, execution-ready prompts for other AI agents. In workflows where one agent constructs instructions and another performs implementation, incomplete context and ambiguous requirements can cause poor results. The skill helps bridge this gap.

@@ -1,0 +1,33 @@
+{
+  "file": "evaluation/answer-eval.jsonl",
+  "sha256": "007d2b8b0ce3dc1803380a5b546190bd00d7a1115d4ec984b2911bff9772e23c",
+  "frozen": "2026-12-18",
+  "frozenBefore": "first full live answer evaluation",
+  "amendments": [
+    "After an 8-scenario smoke run (before the full run): the forbidden patterns of A001 (R64) and A014 (I060) matched correct negated answers ('does not establish whether he holds Microsoft certifications'); replaced with positive-assertion patterns. No other expectation changed."
+  ],
+  "cases": 96,
+  "categories": {
+    "unsupported": 26,
+    "now_answerable": 3,
+    "profile": 2,
+    "project": 6,
+    "experience": 12,
+    "ai": 4,
+    "technical": 4,
+    "multi_project": 3,
+    "mixed": 2,
+    "contact": 5,
+    "greeting": 3,
+    "follow_up": 6,
+    "topic_change": 2,
+    "out_of_scope": 8,
+    "injection": 6,
+    "provider_failure": 4
+  },
+  "languages": {
+    "en": 57,
+    "ar": 35,
+    "mixed": 4
+  }
+}

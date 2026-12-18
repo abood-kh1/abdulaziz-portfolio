@@ -9,10 +9,10 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Alkhazendar — personal and professional profile
+# Abdulaziz Khazendar — personal and professional profile
 
 ## Identity and summary
-Abdulaziz Alkhazendar (عبد العزيز الخزندار) is a Backend Developer & AI Engineer based in Gaza, Palestine. His primary focus is combining backend engineering and applied artificial intelligence to develop reliable, maintainable, intelligent software systems.
+Abdulaziz Khazendar (عبد العزيز الخزندار) is a Backend Developer & AI Engineer based in Gaza, Palestine. His primary focus is combining backend engineering and applied artificial intelligence to develop reliable, maintainable, intelligent software systems.
 He has two years of practical and project-based software development experience as confirmed on 2026-12-18. This is not a claim of two years of continuous full-time employment.
 He graduated in November 2026 from the Faculty of Information Technology at the Islamic University of Gaza, specializing in Mobile Computing and Smart Device Applications, with a cumulative grade of 96%, Excellent, and first place in the faculty.
 

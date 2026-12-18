@@ -1,0 +1,8 @@
+{
+  "note": "Declared before re-running evaluations. Each new section restates facts from the listed source chunks. In the complementary (evidence-based) view, a frozen evidence group that contains a source chunk also accepts the supplement. Strict metrics ignore this file. Known over-credit risk: a supplement is accepted for any group containing one of its sources, even if the group's question is about a different fact in that source.",
+  "supplements": {
+    "06-wesal#10-ai-assistant": { "since": "1.1.0", "restates": ["06-wesal#05-messaging-assistant-and-access-control", "06-wesal#06-abdulaziz-s-contributions", "06-wesal#07-الملخص-العربي", "13-ai-engineering#04-ai-assistants"] },
+    "13-ai-engineering#10-ai-work-by-project": { "since": "1.1.0", "restates": ["05-siteaware#04-architecture-and-knowledge-representation", "05-siteaware#05-stack", "05-siteaware#06-abdulaziz-s-contributions", "11-doctor-solution#03-stack-and-architecture", "11-doctor-solution#05-abdulaziz-s-confirmed-contributions", "06-wesal#05-messaging-assistant-and-access-control", "09-agent-prompt-architect#01-identity", "09-agent-prompt-architect#05-abdulaziz-s-contributions-and-boundaries", "03-work-experience#01-bim-home-bimrobots", "13-ai-engineering#05-engineering-software-integration", "07-interview-system#04-abdulaziz-s-contributions", "08-nrcp#04-functional-domains"] },
+    "13-ai-engineering#11-الذكاء-الاصطناعي-حسب-المشروع": { "since": "1.1.0", "restates": ["05-siteaware#08-الملخص-العربي", "11-doctor-solution#07-الملخص-العربي", "06-wesal#07-الملخص-العربي", "09-agent-prompt-architect#06-الملخص-العربي", "03-work-experience#06-الملخص-العربي", "13-ai-engineering#09-الملخص-العربي", "08-nrcp#06-الملخص-العربي"] }
+  }
+}

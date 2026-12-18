@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Alkhazendar — leadership and teamwork
+# Abdulaziz Khazendar — leadership and teamwork
 
 ## Technology Club presidency
 President of Technology Club at the Islamic University of Gaza, 2023–2025. Confirmed responsibilities: organizing technical activities and training workshops, coordinating student teams, communicating with university administration and encouraging knowledge sharing among students. No numerical achievements, team sizes, partnerships, awards or additional leadership positions are documented.
