@@ -27,11 +27,11 @@ const cache = createEmbeddingCache({ maxEntries: RETRIEVAL_CONFIG.embedding.cach
 
 const apiKey = () => process.env.OPENAI_API_KEY?.trim() || null;
 
-function getEmbedder(index: ReturnType<typeof loadIndex>) {
+function getEmbedder(index: ReturnType<typeof loadIndex>, signal?: AbortSignal) {
   const key = apiKey();
   if (!key) return undefined;
-  embeddingClient ??= new OpenAI({ apiKey: key, maxRetries: RETRIEVAL_CONFIG.embedding.maxRetries, timeout: RETRIEVAL_CONFIG.embedding.timeoutMs });
-  return withEmbeddingCache(createOpenAIEmbedder(embeddingClient, { model: index.model, dimensions: index.dimensions }), cache, { model: index.model, dimensions: index.dimensions });
+  embeddingClient ??= new OpenAI({ apiKey: key, maxRetries: 0, timeout: RETRIEVAL_CONFIG.embedding.timeoutMs });
+  return withEmbeddingCache(createOpenAIEmbedder(embeddingClient, { model: index.model, dimensions: index.dimensions }, signal), cache, { model: index.model, dimensions: index.dimensions });
 }
 
 function loadCheckedIndex() {
@@ -58,11 +58,11 @@ export async function retrieveContext(query: string, previous: Turn[] = [], conf
  * `internal` (evidence IDs, grounding diagnostics, timings, usage) on the server. Conversation history is supplied by
  * the caller and is not stored.
  */
-export async function askAssistant(message: string, history: Turn[] = []): Promise<AssistantResult> {
+export async function askAssistant(message: string, history: Turn[] = [], signal?: AbortSignal): Promise<AssistantResult> {
   const index = loadCheckedIndex();
   const cfg = answerConfigFromEnv(process.env);
   const key = apiKey();
   if (key) generationClient ??= new OpenAI({ apiKey: key, maxRetries: cfg.maxRetries, timeout: cfg.timeoutMs });
-  const generate = generationClient ? createOpenAIGenerator(generationClient, cfg) : undefined;
-  return answerQuestion({ message, history, index, embed: getEmbedder(index), generate, config: cfg }) as Promise<AssistantResult>;
+  const generate = generationClient ? createOpenAIGenerator(generationClient, cfg, signal) : undefined;
+  return answerQuestion({ message, history, index, embed: getEmbedder(index, signal), generate, config: cfg }) as Promise<AssistantResult>;
 }

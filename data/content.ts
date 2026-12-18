@@ -8,9 +8,9 @@ export const t = (v: L, locale: Locale) => v[locale];
 /* ------------------------------------------------------------------ */
 
 export const profile = {
-  name: l("Abdulaziaz Alkhazendar", "عبد العزيز الخزندار"),
-  firstName: l("Abdulaziaz", "عبد العزيز"),
-  lastName: l("Alkhazendar", "الخزندار"),
+  name: l("Abdulaziz Khazendar", "عبد العزيز الخزندار"),
+  firstName: l("Abdulaziz", "عبد العزيز"),
+  lastName: l("Khazendar", "الخزندار"),
   title: l("Backend Developer & AI Engineer", "مطوّر Backend ومهندس ذكاء اصطناعي"),
   specialization: l(
     ".NET Backend Development · AI Agents · Intelligent Systems",
@@ -130,7 +130,7 @@ export const about = {
   headingB: l("to intelligent systems.", "إلى أنظمة ذكية."),
   paragraphs: [
     l(
-      "I'm Abdulaziaz Alkhazendar, a Backend Developer and AI Engineer. My core work is C#, ASP.NET Core, REST APIs, relational databases, and software architecture, combined with applied AI: large language models, AI agents, Retrieval-Augmented Generation (RAG), and the Model Context Protocol (MCP).",
+      "I'm Abdulaziz Khazendar, a Backend Developer and AI Engineer. My core work is C#, ASP.NET Core, REST APIs, relational databases, and software architecture, combined with applied AI: large language models, AI agents, Retrieval-Augmented Generation (RAG), and the Model Context Protocol (MCP).",
       "أنا عبد العزيز الخزندار، مطوّر Backend ومهندس ذكاء اصطناعي. عملي الأساسي في C#‎ و ASP.NET Core وواجهات REST APIs وقواعد البيانات العلائقية ومعمارية البرمجيات، مع الذكاء الاصطناعي التطبيقي: النماذج اللغوية الكبيرة، وكلاء الذكاء الاصطناعي، التوليد المعزّز بالاسترجاع (RAG) وبروتوكول سياق النموذج (MCP).",
     ),
     l(

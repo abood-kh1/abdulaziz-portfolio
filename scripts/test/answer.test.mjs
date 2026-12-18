@@ -122,7 +122,7 @@ describe("grounded generation (mocked model)", () => {
     assert.equal(gen.calls[0].schema, GENERATION_SCHEMA);
     const user = evidenceOf(gen.calls[0]);
     assert.match(user, /<evidence label="E1"/);
-    assert.match(user, /Assistant \(not evidence\): Wesal uses MongoDB/);
+    assert.doesNotMatch(user, /Wesal uses MongoDB/);
     assert.doesNotMatch(user, /\d{2}-[a-z-]+#\d{2}/, "chunk IDs are not sent to the model");
     assert.ok((user.match(/<evidence /g) ?? []).length <= ANSWER_CONFIG.maxEvidence);
     assert.equal(r.public.status, "ANSWERED");

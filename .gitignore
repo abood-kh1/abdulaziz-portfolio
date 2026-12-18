@@ -8,3 +8,9 @@ next-env.d.ts
 
 # Retrieval evaluation cache (query embeddings) and run outputs
 evaluation/.cache/
+
+output/
+evaluation/results/answers-*
+evaluation/results/final-*
+evaluation/results/blind-*
+*.log
