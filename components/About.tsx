@@ -1,6 +1,7 @@
 import { ArrowRight, Award, Quote } from "lucide-react";
 import { about, achievements, expertise, journey, philosophy, ui, type Locale } from "@/data/content";
 import ExpertiseTabs from "./ExpertiseTabs";
+import JourneyTimeline from "./JourneyTimeline";
 import Reveal from "./Reveal";
 import { SubHeading } from "./SectionHeading";
 
@@ -44,36 +45,7 @@ export default function About({ locale }: { locale: Locale }) {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SubHeading index="01" eyebrow={journey.eyebrow[locale]} title={journey.heading[locale]} sub={journey.sub[locale]} />
           </div>
-          <ol className="relative space-y-5 border-s border-line ps-8">
-            {journey.stages.map((s, i) => {
-              const last = i === journey.stages.length - 1;
-              return (
-                <li key={s.title.en} className="relative">
-                  <span
-                    aria-hidden
-                    className={`absolute -start-[39px] top-7 h-3.5 w-3.5 rounded-full border-2 ${
-                      last ? "border-primary bg-primary shadow-[0_0_14px_rgb(var(--primary)/0.9)]" : "border-line bg-bg"
-                    }`}
-                  />
-                  <Reveal className="card p-5 sm:p-6">
-                    <p className="flex items-center gap-3 font-mono text-[11px] text-muted">
-                      <span>{pad(i + 1)}</span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 font-sans text-xs ${
-                          last ? "bg-primary font-semibold text-on-primary" : "bg-surface text-fg/80"
-                        }`}
-                      >
-                        {s.tag[locale]}
-                      </span>
-                    </p>
-                    <h4 className="mt-3 font-display text-lg font-bold">{s.title[locale]}</h4>
-                    {s.org ? <p className="mt-1 text-sm font-semibold text-primary-text">{s.org[locale]}</p> : null}
-                    <p className="mt-3 text-sm leading-relaxed text-muted">{s.text[locale]}</p>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ol>
+          <JourneyTimeline locale={locale} />
         </div>
 
         {/* Expertise */}
