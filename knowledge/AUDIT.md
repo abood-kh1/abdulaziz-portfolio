@@ -7,7 +7,7 @@ The 16 reviewed files were consolidated and normalized into Markdown, with Engli
 
 | Area | Decision |
 |---|---|
-| Identity | Consistent name: Abdulaziz Al-Khazendar; title Backend Developer & AI Engineer; Gaza, Palestine. |
+| Identity | Consistent name: Abdulaziz Alkhazendar; title Backend Developer & AI Engineer; Gaza, Palestine. |
 | Education | 2022–November 2026, Mobile Computing and Smart Device Applications, 96% cumulative grade, Excellent, first in the Faculty of IT. |
 | Experience | Two years of practical/project-based experience as of December 2026, not continuous full-time employment. |
 | Work | BIM Home since 2026-11-12; freelance since 2026-06-01; Doctor Solution role recorded with dates unspecified. UAE engineering integration is recorded without inventing another employer or claiming completed integrations. |

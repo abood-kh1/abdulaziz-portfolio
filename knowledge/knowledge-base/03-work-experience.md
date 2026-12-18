@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Al-Khazendar — professional work experience
+# Abdulaziz Alkhazendar — professional work experience
 
 ## BIM Home — BIMROBOTS
 Position: Software & AI Engineer. Start: November 12, 2026. Ongoing as of December 18, 2026.

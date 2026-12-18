@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Al-Khazendar — approved professional contact information
+# Abdulaziz Alkhazendar — approved professional contact information
 
 ## Public contact channels
 - Email: aboodkh1313@gmail.com

@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Al-Khazendar — mobile application projects
+# Abdulaziz Alkhazendar — mobile application projects
 
 ## Qibla and Adhkar Android Application
 Individual native Android application using Kotlin and Android SDK. Combines Qibla-direction functionality, morning and evening Adhkar, content organization/presentation and mobile UI. Specific direction algorithms, notifications, audio or offline storage are not documented.

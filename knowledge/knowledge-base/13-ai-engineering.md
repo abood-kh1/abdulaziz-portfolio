@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Al-Khazendar — applied AI engineering
+# Abdulaziz Alkhazendar — applied AI engineering
 
 ## Professional focus and levels
 Core specializations: LLM integration, RAG engineering, embeddings and vector search, AI assistant development, prompt engineering, context engineering and AI agent skills.

@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Al-Khazendar — technical skills and competency levels
+# Abdulaziz Alkhazendar — technical skills and competency levels
 
 ## Primary professional specializations (self-reported)
 - Backend: C#, .NET, ASP.NET Core Web API, Entity Framework Core, LINQ, REST API design, dependency injection, middleware, business logic, authentication, authorization, JWT and SignalR.

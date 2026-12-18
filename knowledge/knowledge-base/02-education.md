@@ -9,7 +9,7 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Abdulaziz Al-Khazendar — education and academic achievements
+# Abdulaziz Alkhazendar — education and academic achievements
 
 ## University degree
 - University: Islamic University of Gaza (IUG).

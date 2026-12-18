@@ -9,11 +9,11 @@ languages: ["en", "ar"]
 source: "owner-reviewed portfolio knowledge"
 ---
 
-# Frequently Asked Questions — Abdulaziz Al-Khazendar
+# Frequently Asked Questions — Abdulaziz Alkhazendar
 
 These bilingual reference answers are derived from the canonical documents. Source IDs identify the canonical documents.
 
-## Q01: Who is Abdulaziz Al-Khazendar?
+## Q01: Who is Abdulaziz Alkhazendar?
 A Backend Developer & AI Engineer based in Gaza, Palestine, specializing in backend engineering and applied AI.
 
 **العربية — من هو عبد العزيز الخزندار؟**
