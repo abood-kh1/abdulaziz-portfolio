@@ -1,0 +1,3 @@
+# Keep the knowledge package byte-identical to its manifest hashes:
+# no line-ending conversion on checkout or commit.
+knowledge/** -text

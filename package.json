@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "kb:verify": "node scripts/verify-knowledge.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",

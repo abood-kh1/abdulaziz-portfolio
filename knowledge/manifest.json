@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "knowledge_version": "1.0.0",
+  "reviewed_as_of": "2026-12-18",
+  "index_scope": "knowledge-base",
+  "documents": [
+    {
+      "id": "01-personal-profile",
+      "title": "Personal Profile",
+      "category": "profile",
+      "path": "knowledge-base/01-personal-profile.md",
+      "sha256": "df2828cbc884d92bf801a7fc1e4a5f4e1978b93c8d66805ad8352fd9874c3e4a",
+      "bytes": 2391,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "02-education",
+      "title": "Education",
+      "category": "education",
+      "path": "knowledge-base/02-education.md",
+      "sha256": "11ea45aa082f9339275b77e03e43f4d2996bf6e69c06765a6960e09d6fbbe630",
+      "bytes": 1854,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "03-work-experience",
+      "title": "Work Experience",
+      "category": "experience",
+      "path": "knowledge-base/03-work-experience.md",
+      "sha256": "173c93c7acac3097edb5c3aa0c1c99284db680c733639438334aeee2064365e1",
+      "bytes": 3288,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "04-technical-skills",
+      "title": "Technical Skills",
+      "category": "skills",
+      "path": "knowledge-base/04-technical-skills.md",
+      "sha256": "4bbb78cb937bf911b1fdab8e6c155914934bc5206a4709ebd274b12235761474",
+      "bytes": 3082,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "05-siteaware",
+      "title": "SiteAware",
+      "category": "project",
+      "path": "knowledge-base/05-siteaware.md",
+      "sha256": "a2dc46ec3b0b496f1da5297c578fb3adc1a05af927769871702f0a248d166bdb",
+      "bytes": 5472,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "06-wesal",
+      "title": "Wesal",
+      "category": "project",
+      "path": "knowledge-base/06-wesal.md",
+      "sha256": "3408bef095eb92eb96cd31b7b9309d800beb269613214e59a62fddb6d6cde3f7",
+      "bytes": 4170,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "07-interview-system",
+      "title": "Interview System",
+      "category": "project",
+      "path": "knowledge-base/07-interview-system.md",
+      "sha256": "908fb679ac75dcb64f8218cd6f0931831623927237904eb1539670ed849a63b4",
+      "bytes": 2269,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "08-nrcp",
+      "title": "NRCP",
+      "category": "project",
+      "path": "knowledge-base/08-nrcp.md",
+      "sha256": "b91b5673fc6ba986fe38fe4050424113791dd3460bf280dcc2d66fe2e3773e70",
+      "bytes": 2447,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "09-agent-prompt-architect",
+      "title": "Agent Prompt Architect",
+      "category": "project",
+      "path": "knowledge-base/09-agent-prompt-architect.md",
+      "sha256": "ca217bc11b53a36ef9ceab5054dbdd8e7c66445310ca1ec70b6d7609f5f2870c",
+      "bytes": 3255,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "10-mobile-projects",
+      "title": "Mobile Projects",
+      "category": "project",
+      "path": "knowledge-base/10-mobile-projects.md",
+      "sha256": "b831b34a5dcef75c67dafb21157ad4f82c244903325e50f6af272cec72ed3b83",
+      "bytes": 2240,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "11-doctor-solution",
+      "title": "Doctor Solution",
+      "category": "project",
+      "path": "knowledge-base/11-doctor-solution.md",
+      "sha256": "32dfeebe73447131064c0485bc5e2bfc2f12db65abc051f0ef0452608c3083cd",
+      "bytes": 3869,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "12-leadership",
+      "title": "Leadership",
+      "category": "leadership",
+      "path": "knowledge-base/12-leadership.md",
+      "sha256": "de36bb3f1044ce049895b5d18c9bc679d843dcbe2c479f8a29dbef648ed8b120",
+      "bytes": 1956,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "13-ai-engineering",
+      "title": "AI Engineering",
+      "category": "skills",
+      "path": "knowledge-base/13-ai-engineering.md",
+      "sha256": "5bfd7d619ab53a81a7de5f50451f143110bfe08ab8fcbb941d3338fdb638f009",
+      "bytes": 4565,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "14-professional-philosophy",
+      "title": "Professional Philosophy",
+      "category": "philosophy",
+      "path": "knowledge-base/14-professional-philosophy.md",
+      "sha256": "f5c019df9ca198a4eb7f4b3b998ab3703fb60c7155e7e81adb3b2c3b68d0e0a4",
+      "bytes": 2377,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "15-contact",
+      "title": "Contact",
+      "category": "contact",
+      "path": "knowledge-base/15-contact.md",
+      "sha256": "8c266e6b49fb916162e2b2c436207d0d91c73fd8199aff75bc556c6515e6ebc9",
+      "bytes": 1696,
+      "source_authority": "canonical",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    },
+    {
+      "id": "16-faq",
+      "title": "Frequently Asked Questions",
+      "category": "faq",
+      "path": "knowledge-base/16-faq.md",
+      "sha256": "bb34f770d73fa88af5b0f9c4dcc4479ecf2a25f80d66cee703ca45652f377b76",
+      "bytes": 24159,
+      "source_authority": "derived",
+      "status": "owner-approved",
+      "visibility": "public-professional"
+    }
+  ]
+}
