@@ -1,4 +1,5 @@
-.ak-launch,
+.ak-dock,
+.ak-loading,
 .ak-chat {
   --accent: rgb(var(--primary));
   --ink: rgb(var(--fg));
@@ -13,25 +14,167 @@
   inset: auto 24px 24px auto;
   z-index: 75;
 }
-.ak-launch:not([hidden]) {
+.ak-dock:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  direction: ltr;
+}
+.ak-launch {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 20px;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border-radius: 50%;
+  background: #000;
+  border: 0;
+  box-shadow: 0 10px 34px #00190766, 0 0 22px rgb(var(--primary) / 0.45), 0 0 0 0 rgb(var(--primary) / 0.5);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  animation: ak-pulse 2.8s ease-out 3s 3;
+}
+.ak-loading {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
   background: var(--accent);
   color: rgb(var(--on-primary));
-  box-shadow: 0 8px 30px #00190740;
-  transition: transform 0.2s;
-}
-.ak-launch svg + svg {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  background: var(--accent);
 }
 .ak-launch:hover {
   transform: translateY(-3px);
+}
+.ak-launch:active {
+  transform: scale(0.95);
+}
+.ak-online {
+  position: absolute;
+  inset: auto 3px 3px auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 3px solid var(--paper);
+}
+.ak-online::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #22c55e;
+  animation: ak-ping 2s ease-out infinite;
+}
+
+/* the character */
+.ak-buddy {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #000;
+  --ex: 0;
+  --ey: 0;
+}
+.ak-buddy img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 90%;
+  transform: translate(calc(var(--ex) * 2px), calc(var(--ey) * 1.5px)) rotate(calc(var(--ex) * 4deg));
+  transition: transform 0.25s ease-out;
+  animation: ak-bob 3.2s ease-in-out infinite;
+  user-select: none;
+}
+.ak-buddy[data-waving] img {
+  animation: ak-hello 0.6s ease-in-out 2;
+}
+.ak-face {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 12px rgb(var(--primary) / 0.4);
+}
+.ak-face[data-busy] .ak-buddy img {
+  animation: ak-think 1.4s ease-in-out infinite;
+}
+
+/* speech bubble */
+.ak-bubble {
+  position: relative;
+  max-width: min(290px, calc(100vw - 48px));
+  padding: 14px 16px 12px;
+  padding-inline-end: 34px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 20px 20px 6px 20px;
+  box-shadow: 0 14px 40px #0002;
+  font-size: 14.5px;
+  line-height: 1.6;
+  transform-origin: 90% 100%;
+  animation: ak-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ak-bubble::after {
+  content: "";
+  position: absolute;
+  right: 26px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: var(--paper);
+  border: solid var(--edge);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.ak-bubble-text {
+  display: block;
+  text-align: start;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ak-chip {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(var(--tint));
+  color: var(--hint);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid rgb(var(--primary) / 0.35);
+  transition: background 0.2s, transform 0.2s;
+}
+.ak-chip::before {
+  content: "💬 ";
+}
+.ak-chip:hover {
+  background: var(--accent);
+  color: rgb(var(--on-primary));
+  transform: translateY(-1px);
+}
+.ak-bubble-close {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--quiet);
+}
+.ak-bubble-close:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.ak-bubble button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 .ak-chat {
   margin: 0;
@@ -208,6 +351,45 @@
   background: var(--edge);
   color: var(--quiet);
 }
+@keyframes ak-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+@keyframes ak-bob {
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+@keyframes ak-hello {
+  25% {
+    transform: rotate(-7deg) scale(1.04);
+  }
+  75% {
+    transform: rotate(7deg) scale(1.04);
+  }
+}
+@keyframes ak-think {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes ak-pulse {
+  to {
+    box-shadow: 0 10px 34px #00190766, 0 0 22px rgb(var(--primary) / 0.45), 0 0 0 16px rgb(var(--primary) / 0);
+  }
+}
+@keyframes ak-ping {
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
 @keyframes ak-in {
   from {
     opacity: 0.4;
@@ -228,9 +410,15 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
       env(safe-area-inset-left);
   }
-  .ak-launch {
+  .ak-dock,
+  .ak-loading {
     right: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .ak-launch,
+  .ak-loading {
+    width: 64px;
+    height: 64px;
   }
   .ak-log {
     padding: 16px;
@@ -248,7 +436,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ak-chat[open],
   .ak-thinking svg,
-  .ak-launch {
+  .ak-launch,
+  .ak-bubble,
+  .ak-online::after,
+  .ak-buddy img,
+  .ak-buddy[data-waving] img {
     animation: none;
     transition: none;
   }

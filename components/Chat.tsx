@@ -16,6 +16,7 @@ import {
   Square,
   UserRound,
 } from "lucide-react";
+import Buddy from "./Buddy";
 import type { AssistantPublicResponse, AssistantLink, ChatRequest } from "@/lib/assistant/types";
 
 type Lead = { text: string; language: "ar" | "en" };
@@ -90,10 +91,12 @@ export default function Chat({
   locale,
   open,
   close,
+  ask,
 }: {
   locale: "ar" | "en";
   open: boolean;
   close: () => void;
+  ask?: { text: string; n: number };
 }) {
   const ar = locale === "ar";
   const label = (a: string, b: string) => (ar ? a : b);
@@ -133,6 +136,13 @@ export default function Chat({
     };
   }, [open]);
   useEffect(() => () => task.current?.abort(), []);
+  // A question picked from the launcher's speech bubble is sent on arrival.
+  const asked = useRef(0);
+  useEffect(() => {
+    if (!open || !ask || asked.current === ask.n) return;
+    asked.current = ask.n;
+    send(ask.text);
+  });
   useEffect(() => {
     const box = input.current;
     if (!box || !open) return;
@@ -246,8 +256,8 @@ export default function Chat({
     >
       <div className="ak-inner">
         <header>
-          <span className="ak-mark">
-            <Sparkles size={21} />
+          <span className="ak-mark ak-face" data-busy={pending || undefined}>
+            <Buddy />
           </span>
           <div>
             <strong id="ak-title">{title}</strong>
