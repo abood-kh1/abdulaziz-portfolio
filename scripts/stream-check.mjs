@@ -9,15 +9,20 @@ try {
   ]) {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     await page.addInitScript(() => sessionStorage.setItem("intro", "done"));
-    await page.goto((process.env.CHAT_TEST_DEV ? "http://localhost:3000" : "http://127.0.0.1:3188") + path, {timeout:90000});
+    await page.goto((process.env.CHAT_TEST_DEV ? "http://localhost:3000" : "http://127.0.0.1:3188") + path, {
+      timeout: 90000,
+    });
     await page.locator(".ak-launch").click();
     for (let i = 0; i < 2; i++) {
       if (i) await page.locator(".ak-chat header button").first().click();
-      await page.locator("textarea").last().fill(q);
-      const response = page.waitForResponse((r) => r.url().endsWith("/api/chat"), { timeout: 60000 });
+      await page.locator(".ak-compose textarea").fill(q);
+
       const start = Date.now();
-      await page.locator(".ak-compose button").click();
-      const res = await response;
+      const [res] = await Promise.all([
+        page.waitForResponse((r) => r.url().endsWith("/api/chat"), { timeout: 60000 }),
+        page.locator(".ak-compose button").click({ timeout: 5000 }),
+      ]);
+
       const streamed = res.headers()["content-type"].includes("ndjson");
       let lead = "";
       if (streamed) {
