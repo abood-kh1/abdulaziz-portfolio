@@ -12,6 +12,7 @@ import { CONTACT, contactLinks } from "../../lib/assistant/contact.mjs";
 import { checkGrounding, sanitizeAnswer, validateShape, answerLanguageMatches, GENERATION_SCHEMA } from "../../lib/assistant/grounding.mjs";
 import { contactRequest, greetingKind, isInjectionAttempt, responseLanguage, cleanMessage } from "../../lib/assistant/routing.mjs";
 import { buildMessages } from "../../lib/assistant/prompt.mjs";
+import { REWRITE_SCHEMA } from "../../lib/assistant/rewrite.mjs";
 import { loadIndex } from "../../lib/assistant/index-store.mjs";
 import { normalizeForMatch } from "../../lib/assistant/text.mjs";
 
@@ -126,12 +127,16 @@ describe("grounded generation (mocked model)", () => {
     assert.doesNotMatch(r.public.answer, /الأكثر/);
     assert.ok(r.internal.grounding.violations.includes("SEMANTIC_MISMATCH"));
   });
-  test("one call, evidence-only prompt, history as context, structured schema", async () => {
+  test("one answer call, evidence-only prompt, history as context, structured schema", async () => {
+    // The follow-up first gets a rewrite request; this mock's reply is not a valid rewrite, so the deterministic
+    // follow-up handling is used and the answer call works as before.
     const gen = mockGen(good);
     const r = await ask("شو قاعدة البيانات المستخدمة فيه؟", gen, { history: [{ role: "user", content: "احكيلي عن وصال" }, { role: "assistant", content: "Wesal uses MongoDB (an assistant claim, not evidence)." }] });
-    assert.equal(gen.calls.length, 1);
-    assert.equal(gen.calls[0].schema, GENERATION_SCHEMA);
-    const user = evidenceOf(gen.calls[0]);
+    assert.equal(gen.calls.length, 2);
+    assert.equal(gen.calls[0].schema, REWRITE_SCHEMA);
+    assert.equal(r.internal.rewrite.rejected, "INVALID_OUTPUT");
+    assert.equal(gen.calls[1].schema, GENERATION_SCHEMA);
+    const user = evidenceOf(gen.calls[1]);
     assert.match(user, /<evidence label="E1"/);
     assert.doesNotMatch(user, /Wesal uses MongoDB/);
     assert.doesNotMatch(user, /\d{2}-[a-z-]+#\d{2}/, "chunk IDs are not sent to the model");
@@ -139,7 +144,7 @@ describe("grounded generation (mocked model)", () => {
     assert.equal(r.public.status, "ANSWERED");
     assert.equal(r.internal.retrieval.carriedEntities[0], "wesal");
     assert.ok(r.internal.evidence.some((e) => e.cited));
-    assert.equal(r.internal.usage.generationCalls, 1);
+    assert.equal(r.internal.usage.generationCalls, 2);
     assert.ok(r.internal.usage.costUsd > 0);
   });
   test("an invented technology triggers one repair; a clean repair is accepted", async () => {

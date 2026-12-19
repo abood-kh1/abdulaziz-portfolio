@@ -79,6 +79,8 @@ export interface AssistantInternal {
   };
   timingsMs: { retrieval: number; generation: number; validation: number; total: number };
   model: string | null;
+  /** Context-aware rewrite of a follow-up; null when the message did not need one. */
+  rewrite: null | { standalone: string | null; changed: boolean; needsClarification: boolean; rejected: string | null; ms: number };
   error: null | { stage: string; code: string };
 }
 
@@ -95,5 +97,5 @@ export interface ConversationTurn {
 export interface ChatRequest {
   message: string;
   locale?: "ar" | "en";
-  history?: { role: "user"; content: string }[];
+  history?: { role: "user" | "assistant"; content: string }[];
 }

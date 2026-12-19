@@ -28,18 +28,19 @@ test("rejects untrusted payloads before any paid operation", async () => {
     { message: "a".repeat(1001) },
     { ...good, model: "x" },
     { ...good, evidence: [] },
-    { ...good, history: Array(9).fill({ role: "user", content: "a" }) },
-    ...["system", "assistant", "tool"].map((role) => ({ ...good, history: [{ role, content: "a" }] })),
+    { ...good, history: Array(13).fill({ role: "user", content: "a" }) },
+    { ...good, history: [{ role: "assistant", content: "a".repeat(1001) }] },
+    ...["system", "developer", "tool"].map((role) => ({ ...good, history: [{ role, content: "a" }] })),
   ]) {
     assert.equal((await post(req(data))).status, 400);
   }
   for (const [headers, status] of [
     [{ origin: "https://evil.invalid" }, 403],
     [{ "content-type": "text/plain" }, 415],
-    [{ "content-length": "20000" }, 413],
+    [{ "content-length": "30000" }, 413],
   ])
     assert.equal((await post(req(good, headers))).status, status);
-  assert.equal((await post(req("x".repeat(17000)))).status, 413);
+  assert.equal((await post(req("x".repeat(25000)))).status, 413);
   assert.equal(calls, 0);
 });
 test("only public fields and safe links leave the server", async () => {

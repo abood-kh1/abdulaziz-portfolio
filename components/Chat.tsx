@@ -170,10 +170,18 @@ export default function Chat({
     const controller = new AbortController();
     task.current = controller;
     const base = retry ? rows.slice(0, -1) : rows;
+    // The last exchanges, with the assistant's answers shortened: they let the server resolve "it" or "the second one".
     const history: ChatRequest["history"] = base
       .filter((x) => x.reply)
-      .slice(-8)
-      .map((x) => ({ role: "user", content: x.q }));
+      .slice(-6)
+      .flatMap((x) => {
+        // biome-ignore lint/suspicious/noControlCharactersInRegex: the server rejects control characters
+        const said = (x.reply?.answer ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e]/g, "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim().slice(0, 600);
+        return [
+          { role: "user" as const, content: x.q },
+          ...(/[\p{L}\p{N}]/u.test(said) ? [{ role: "assistant" as const, content: said }] : []),
+        ];
+      });
     const id = crypto.randomUUID();
     const update = (row: Row) => set([...base, { ...row, id }]);
     update({ q });
