@@ -66,6 +66,7 @@ export default function VoiceCall({
   const ar = locale === "ar";
   const label = (a: string, b: string) => (ar ? a : b);
   const [phase, setPhase] = useState<Phase>("starting");
+  const [micMuted, setMicMuted] = useState(false);
   const [note, setNote] = useState("");
   const [level, setLevel] = useState(0);
   const live = useRef({ phase: "starting" as Phase, since: 0 });
@@ -82,6 +83,8 @@ export default function VoiceCall({
     guard?: ReturnType<typeof setTimeout>;
     url?: string;
     /** Stops the answer being spoken and listens again (the visitor's "stop" button). */
+    muted?: boolean;
+    toggleMic?: () => void;
     interrupt?: () => void;
   }>({ chunks: [] });
   // The callbacks change on every render of the chat; the loop reads the latest ones.
@@ -154,6 +157,12 @@ export default function VoiceCall({
     }
     function listen() {
       if (state.closed) return;
+      if (P.muted) {
+        discard();
+        setNote("");
+        go("muted");
+        return;
+      }
       go("listening");
       setNote("");
       deafUntil = performance.now() + 350;
@@ -172,9 +181,9 @@ export default function VoiceCall({
       P.url = undefined;
     }
     /** Plays a recording, then `after` once: when it ends, fails, or (a stalled player) its time has clearly passed. */
-    function play(src: string, after?: () => void) {
+    function play(src: string, after?: () => void, fallback?: () => void) {
       const a = P.audio;
-      if (!a) return after?.();
+      if (!a) return (fallback ?? after)?.();
       stopAudio();
       let done = false;
       const once = () => {
@@ -185,13 +194,20 @@ export default function VoiceCall({
       };
       a.src = src;
       a.onended = once;
-      a.onerror = once;
+      const failed = () => {
+        if (done || state.closed || a.onerror !== failed) return;
+        done = true;
+        clearTimeout(P.guard);
+        if (fallback) fallback();
+        else after?.();
+      };
+      a.onerror = failed;
       a.onloadedmetadata = () => {
         clearTimeout(P.guard);
         if (Number.isFinite(a.duration)) P.guard = setTimeout(once, a.duration * 1000 + 4000);
       };
       P.guard = setTimeout(once, 45000);
-      a.play().catch(once);
+      a.play().catch(failed);
     }
     /**
      * The browser's own voice reads the text when the server sent no recording. Sentence by sentence (some browsers cut
@@ -328,26 +344,35 @@ export default function VoiceCall({
       }
       if (state.closed) return;
       props.current.finish(id, turn);
-      if (state.phase === "muted") return stopAudio();
       if (state.phase !== "thinking") return; // the visitor pressed stop meanwhile
       const after = () => {
         if (state.phase === "speaking") setTimeout(() => state.phase === "speaking" && listen(), 400);
       };
       go("speaking");
       setNote("");
+      const reply = turn.reply;
+      const lang = reply?.language ?? locale;
+      const read = () => sayAloud(spoken || opening(reply?.answer ?? "", lang), lang, after);
       if (audio) {
         const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0));
         const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
-        play(url, after);
+        play(url, after, read);
         P.url = url;
         return;
       }
       if (!turn.reply) return play(`/audio/${clip}-${locale}.wav`, after);
       // No recording from the server: the browser's own voice reads the same summary, so the call always answers
       // aloud. A reply without a summary (the text chat's) is read from its opening lines.
-      const lang = turn.reply.language ?? locale;
-      sayAloud(spoken || opening(turn.reply.answer, lang), lang, after);
+      read();
     }
+    P.toggleMic = () => {
+      if (state.closed || !P.stream) return;
+      P.muted = !P.muted;
+      setMicMuted(P.muted);
+      for (const track of P.stream.getAudioTracks()) track.enabled = !P.muted;
+      // Muting the input must not interrupt an in-flight answer or its playback.
+      if (["listening", "hearing", "muted"].includes(state.phase)) listen();
+    };
     P.interrupt = () => {
       if (state.phase !== "speaking" && state.phase !== "thinking") return;
       const request = P.request;
@@ -450,33 +475,6 @@ export default function VoiceCall({
     };
   }, [locale, player]);
 
-  function toggleMute() {
-    const P = parts.current;
-    const muted = live.current.phase === "muted";
-    for (const t of P.stream?.getAudioTracks() ?? []) t.enabled = muted;
-    if (!muted) {
-      P.audio?.pause();
-      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-      try {
-        if (P.recorder && P.recorder.state !== "inactive") {
-          P.recorder.onstop = null;
-          P.recorder.stop();
-        }
-      } catch {}
-      P.recorder = undefined;
-      go("muted");
-      setNote("");
-    } else if (P.stream) {
-      go("listening");
-      const type = MIME.find((m) => MediaRecorder.isTypeSupported(m));
-      const recorder = new MediaRecorder(P.stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined);
-      P.chunks = [];
-      recorder.ondataavailable = (e) => e.data.size && P.chunks.push(e.data);
-      recorder.start(250);
-      P.recorder = recorder;
-    }
-  }
-
   const status: Record<Phase, string> = {
     starting: label("بجهّز المكالمة…", "Starting the call…"),
     listening: label("بسمعك… احكي سؤالك", "Listening… ask your question"),
@@ -511,13 +509,13 @@ export default function VoiceCall({
           <button
             type="button"
             className="ak-call-mute"
-            aria-pressed={phase === "muted"}
-            aria-label={phase === "muted" ? label("شغّل المايك", "Unmute") : label("اكتم المايك", "Mute")}
-            title={phase === "muted" ? label("شغّل المايك", "Unmute") : label("اكتم المايك", "Mute")}
+            aria-pressed={micMuted}
+            aria-label={micMuted ? label("شغّل المايك", "Unmute") : label("اكتم المايك", "Mute")}
+            title={micMuted ? label("شغّل المايك", "Unmute") : label("اكتم المايك", "Mute")}
             disabled={phase === "starting"}
-            onClick={toggleMute}
+            onClick={() => parts.current.toggleMic?.()}
           >
-            {phase === "muted" ? <MicOff size={20} /> : <Mic size={20} />}
+            {micMuted ? <MicOff size={20} /> : <Mic size={20} />}
           </button>
         )}
         <button type="button" className="ak-call-end" aria-label={label("إنهاء المكالمة", "End call")} title={label("إنهاء المكالمة", "End call")} onClick={end}>
