@@ -58,11 +58,11 @@ export async function retrieveContext(query: string, previous: Turn[] = [], conf
  * `internal` (evidence IDs, grounding diagnostics, timings, usage) on the server. Conversation history is supplied by
  * the caller and is not stored.
  */
-export async function askAssistant(message: string, history: Turn[] = [], signal?: AbortSignal): Promise<AssistantResult> {
+export async function askAssistant(message: string, history: Turn[] = [], signal?: AbortSignal, onOpening?: (text: string, language: string) => void): Promise<AssistantResult> {
   const index = loadCheckedIndex();
   const cfg = answerConfigFromEnv(process.env);
   const key = apiKey();
   if (key) generationClient ??= new OpenAI({ apiKey: key, maxRetries: cfg.maxRetries, timeout: cfg.timeoutMs });
   const generate = generationClient ? createOpenAIGenerator(generationClient, cfg, signal) : undefined;
-  return answerQuestion({ message, history, index, embed: getEmbedder(index, signal), generate, config: cfg }) as Promise<AssistantResult>;
+  return answerQuestion({ message, history, index, onOpening, embed: getEmbedder(index, signal), generate, config: cfg }) as Promise<AssistantResult>;
 }

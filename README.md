@@ -56,3 +56,9 @@ For individual queries use npm run kb:search -- "SiteAware" or npm run kb:ask --
 ## Deployment
 
 Use a Node-capable Next.js host with a 60-second route allowance, HTTPS, npm ci and npm run build. Do not use static export. Set OPENAI_API_KEY on the server. Optional OPENAI_CHAT_MODEL and OPENAI_CHAT_REASONING_EFFORT configure generation. OPENAI_EMBEDDING_MODEL and OPENAI_EMBEDDING_DIMENSIONS must agree with the index. The three OPENAI_CHAT_PRICE_* variables affect estimates only. CHAT_ORIGIN pins the exact public origin behind a proxy and CHAT_DAILY_LIMIT controls each process. Review [release checks](evaluation/FINAL-IMPLEMENTATION-REPORT.md) before enabling public traffic.
+
+## Early answers
+
+The widget requests application/x-ndjson. For recognized work, skills and project overviews the server sends a complete bilingual opening fact from lib/assistant/opening.mjs before retrieval finishes, then a final validated reply including the opening. Update these facts alongside the canonical documents. No raw model tokens leave the server. Other questions and cache hits return ordinary JSON. A late failure sends an error event and leaves the approved fact visible with Retry.
+
+The five-minute, 48-entry per-process cache accepts only successful link-free public answers to recognized standalone questions. It skips conversation history and uses a digest of the exact question. Limits still apply. No additional environment variable or external service is required. To measure real browser timings on a fresh local production server at port 3188, run node scripts/stream-check.mjs --live (paid). Preview and production environments need their own server-side OPENAI_API_KEY. Leave CHAT_ORIGIN unset for dynamic preview domains unless proxy configuration requires a fixed origin.

@@ -61,7 +61,10 @@ async function run(i) {
       const feedback = Date.now() - start;
       if (i === 0 && j === 0) await shot(p, "live-loading");
       const r = await response;
-      const data = await r.json();
+      const raw = await r.text();
+      const data = r.headers()["content-type"]?.includes("application/x-ndjson")
+        ? JSON.parse(raw.trim().split("\n").at(-1)).reply
+        : JSON.parse(raw);
       await p.locator(".ak-turn").nth(j).locator(".ak-answer,[role=alert]").waitFor();
       fs.appendFileSync(
         dir + (process.env.GROUPS_ONLY ? "retest.jsonl" : "live.jsonl"),

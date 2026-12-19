@@ -18,7 +18,37 @@ import {
 } from "lucide-react";
 import type { AssistantPublicResponse, AssistantLink, ChatRequest } from "@/lib/assistant/types";
 
-type Row = { q: string; reply?: AssistantPublicResponse; error?: string };
+type Lead = { text: string; language: "ar" | "en" };
+async function readReply(res: Response, show: (lead: Lead) => void) {
+  if (!res.headers.get("content-type")?.includes("application/x-ndjson")) return res.json();
+  if (!res.body) throw Error();
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) throw Error("Incomplete response");
+      buffer += value;
+      let end = buffer.indexOf("\n");
+      while (end >= 0) {
+        const event = JSON.parse(buffer.slice(0, end));
+        buffer = buffer.slice(end + 1);
+        if (event.type === "final") return event.reply;
+        if (event.type !== "opening" || typeof event.text !== "string") throw Error();
+        show(event);
+        end = buffer.indexOf("\n");
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+type Row = {
+  q: string;
+  lead?: Lead;
+  reply?: AssistantPublicResponse;
+  error?: string;
+};
 const icons = {
   email: Mail,
   linkedin: UserRound,
@@ -139,16 +169,29 @@ export default function Chat({
     update({ q });
     busy(true);
     if (!retry) write("");
+    let lead: Lead | undefined;
     const timer = setTimeout(() => controller.abort(), 56000);
     try {
       session.current ||= crypto.randomUUID();
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Chat-Session": session.current },
-        body: JSON.stringify({ message: q, history, locale } satisfies ChatRequest),
+        headers: {
+          Accept: "application/x-ndjson",
+          "Content-Type": "application/json",
+          "X-Chat-Session": session.current,
+        },
+        body: JSON.stringify({
+          message: q,
+          history,
+          locale,
+        } satisfies ChatRequest),
         signal: controller.signal,
       });
-      const reply = await res.json();
+      const reply = await readReply(res, (part) => {
+        if (task.current !== controller) return;
+        lead = part;
+        update({ q, lead });
+      });
       if (task.current !== controller) return;
       if (!res.ok) {
         update({
@@ -163,10 +206,18 @@ export default function Chat({
         return;
       }
       if (typeof reply.answer !== "string" || !Array.isArray(reply.links)) throw Error();
-      update({ q, reply });
+      update({
+        q,
+        reply,
+        lead: lead && !reply.answer.startsWith(lead.text) ? lead : undefined,
+      });
     } catch {
       if (task.current === controller)
-        update({ q, error: label("تعذّر الاتصال بالمساعد.", "The assistant couldn’t connect.") });
+        update({
+          q,
+          lead,
+          error: label("تعذّر الاتصال بالمساعد.", "The assistant couldn’t connect."),
+        });
     } finally {
       clearTimeout(timer);
       if (task.current === controller) {
@@ -232,11 +283,20 @@ export default function Chat({
               ))}
             </div>
           )}
-          {rows.map(({ q, reply, error, id }, i) => (
+          {rows.map(({ q, lead, reply, error, id }, i) => (
             <div key={id} className="ak-turn">
               <div className="ak-q" dir="auto">
                 {q}
               </div>
+              {lead && (
+                <div
+                  className="ak-answer ak-opening"
+                  lang={lead.language}
+                  dir={lead.language === "ar" ? "rtl" : "ltr"}
+                >
+                  {lead.text}
+                </div>
+              )}
               {reply && <Reply reply={reply} />}
               {error && (
                 <div role="alert">
