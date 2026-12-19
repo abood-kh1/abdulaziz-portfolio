@@ -10,7 +10,9 @@ import {
   LayoutGrid,
   Mail,
   MessageCircle,
+  Mic,
   Minus,
+  Phone,
   Plus,
   RotateCcw,
   Sparkles,
@@ -18,6 +20,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Buddy from "./Buddy";
+import VoiceCall, { type VoiceTurn } from "./VoiceCall";
 import AnswerText, { linkHrefs } from "./AnswerText";
 import type { AssistantPublicResponse, AssistantLink, ChatRequest } from "@/lib/assistant/types";
 
@@ -48,6 +51,7 @@ async function readReply(res: Response, show: (lead: Lead) => void) {
 }
 type Row = {
   q: string;
+  voice?: boolean;
   lead?: Lead;
   reply?: AssistantPublicResponse;
   error?: string;
@@ -120,6 +124,23 @@ function Reply({ reply: r, leave }: { reply: AssistantPublicResponse; leave: () 
   );
 }
 
+// The last exchanges, with the assistant's answers shortened: they let the server resolve "it" or "the second one".
+function historyOf(rows: Row[]): ChatRequest["history"] {
+  return rows
+    .filter((x) => x.reply && x.q)
+    .slice(-6)
+    .flatMap((x) => {
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: the server rejects control characters
+      const said = (x.reply?.answer ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e]/g, "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim().slice(0, 600);
+      return [
+        { role: "user" as const, content: x.q.slice(0, 1000) },
+        ...(/[\p{L}\p{N}]/u.test(said) ? [{ role: "assistant" as const, content: said }] : []),
+      ];
+    });
+}
+// A short silent WAV: playing it inside the call button's click unlocks the audio element on iOS.
+const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
 export default function Chat({
   locale,
   open,
@@ -140,7 +161,24 @@ export default function Chat({
   const task = useRef<AbortController | null>(null);
   const [rows, set] = useState<(Row & { id: string })[]>([]),
     [draft, write] = useState(""),
-    [pending, busy] = useState(false);
+    [pending, busy] = useState(false),
+    [call, setCall] = useState<HTMLAudioElement | null>(null);
+  const rowsNow = useRef(rows);
+  rowsNow.current = rows;
+  function startCall() {
+    stop();
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.src = SILENCE;
+    void audio.play().catch(() => {});
+    setCall(audio);
+  }
+  function endCall() {
+    call?.pause();
+    setCall(null);
+    // Spoken questions that never got an answer are not left hanging.
+    set((rs) => rs.filter((r) => r.q || r.reply || r.error));
+  }
   const title = label("مساعد عبد العزيز", "Abdulaziz’s Assistant");
   useEffect(() => {
     const d = modal.current;
@@ -169,6 +207,10 @@ export default function Chat({
     };
   }, [open]);
   useEffect(() => () => task.current?.abort(), []);
+  // Closing the chat hangs up.
+  useEffect(() => {
+    if (!open && call) endCall();
+  });
   // A question picked from the launcher's speech bubble is sent on arrival.
   const asked = useRef(0);
   useEffect(() => {
@@ -192,6 +234,7 @@ export default function Chat({
     busy(false);
   }
   function reset() {
+    if (call) endCall();
     stop();
     set([]);
     write("");
@@ -203,18 +246,7 @@ export default function Chat({
     const controller = new AbortController();
     task.current = controller;
     const base = retry ? rows.slice(0, -1) : rows;
-    // The last exchanges, with the assistant's answers shortened: they let the server resolve "it" or "the second one".
-    const history: ChatRequest["history"] = base
-      .filter((x) => x.reply)
-      .slice(-6)
-      .flatMap((x) => {
-        // biome-ignore lint/suspicious/noControlCharactersInRegex: the server rejects control characters
-        const said = (x.reply?.answer ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e]/g, "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim().slice(0, 600);
-        return [
-          { role: "user" as const, content: x.q },
-          ...(/[\p{L}\p{N}]/u.test(said) ? [{ role: "assistant" as const, content: said }] : []),
-        ];
-      });
+    const history = historyOf(base);
     const id = crypto.randomUUID();
     const update = (row: Row) => set([...base, { ...row, id }]);
     update({ q });
@@ -304,6 +336,17 @@ export default function Chat({
             <strong id="ak-title">{title}</strong>
             <small>{label("مساعد الذكاء الاصطناعي", "AI portfolio assistant")}</small>
           </div>
+          {!call && (
+            <button
+              type="button"
+              className="ak-call-start"
+              aria-label={label("مكالمة صوتية", "Voice call")}
+              title={label("مكالمة صوتية", "Voice call")}
+              onClick={startCall}
+            >
+              <Phone />
+            </button>
+          )}
           <button
             type="button"
             aria-label={label("محادثة جديدة", "New conversation")}
@@ -334,10 +377,15 @@ export default function Chat({
               ))}
             </div>
           )}
-          {rows.map(({ q, lead, reply, error, id }, i) => (
+          {rows.map(({ q, voice, lead, reply, error, id }, i) => (
             <div key={id} className="ak-turn">
-              <div className="ak-q" dir="auto">
-                {q}
+              <div className="ak-q" dir="auto" data-voice={voice || undefined}>
+                {voice && <Mic size={14} aria-label={label("سؤال صوتي", "Spoken question")} />}
+                {q || (
+                  <span className="ak-hearing">
+                    {reply || error ? label("سؤال صوتي", "Spoken question") : label("بحوّل كلامك لنص…", "Transcribing…")}
+                  </span>
+                )}
               </div>
               {lead && (
                 <div
@@ -352,7 +400,7 @@ export default function Chat({
               {error && (
                 <div role="alert">
                   {error}{" "}
-                  {i === rows.length - 1 && (
+                  {i === rows.length - 1 && !voice && (
                     <button type="button" className="ak-retry" onClick={() => send(q, true)}>
                       <RotateCcw size={15} />
                       {label("حاول مجدداً", "Retry")}
@@ -370,6 +418,30 @@ export default function Chat({
           )}
         </div>
         <footer>
+          {call ? (
+            <VoiceCall
+              locale={locale}
+              audio={call}
+              session={() => {
+                if (!session.current) session.current = crypto.randomUUID();
+                return session.current;
+              }}
+              history={() => historyOf(rowsNow.current)}
+              begin={() => {
+                const id = crypto.randomUUID();
+                set((rs) => [...rs, { q: "", voice: true, id }]);
+                return id;
+              }}
+              finish={(id: string, t: VoiceTurn) =>
+                set((rs) =>
+                  rs.map((r) =>
+                    r.id !== id ? r : { ...r, q: t.heard ?? r.q, reply: t.reply ?? r.reply, error: t.reply ? undefined : (t.error ?? r.error) },
+                  ),
+                )
+              }
+              end={endCall}
+            />
+          ) : (
           <div className="ak-compose">
             <textarea
               rows={1}
@@ -415,6 +487,7 @@ export default function Chat({
               </button>
             )}
           </div>
+          )}
           <small>
             {draft.length > 850
               ? draft.length + "/1000"

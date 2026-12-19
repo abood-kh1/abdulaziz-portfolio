@@ -66,3 +66,29 @@ export async function askAssistant(message: string, history: Turn[] = [], signal
   const generate = generationClient ? createOpenAIGenerator(generationClient, cfg, signal) : undefined;
   return answerQuestion({ message, history, index, onOpening, embed: getEmbedder(index, signal), generate, config: cfg }) as Promise<AssistantResult>;
 }
+
+// ── Voice calls ──────────────────────────────────────────────────────────────────────────────────────────────────
+import { toFile } from "openai";
+import { openSpeech, TRANSCRIPTION_KEYWORDS, VOICE_CONFIG } from "./voice.mjs";
+
+let transcriptionClient: OpenAI | null = null;
+
+/** Speech → text with the portfolio's names as keywords. Audio is sent to OpenAI only and never stored here. */
+export async function transcribeAudio(audio: Blob, type: string, signal?: AbortSignal): Promise<string> {
+  const key = apiKey();
+  if (!key) throw new Error("no api key");
+  transcriptionClient ??= new OpenAI({ apiKey: key, maxRetries: 1, timeout: 20000 });
+  const ext = type.split("/")[1]?.replace(/^x-/, "").replace("mpeg", "mp3").replace("mp4", "m4a") || "webm";
+  const file = await toFile(Buffer.from(await audio.arrayBuffer()), `question.${ext}`, { type });
+  const out = await transcriptionClient.audio.transcriptions.create(
+    { file, model: VOICE_CONFIG.transcribeModel, languages: ["ar", "en"], keywords: TRANSCRIPTION_KEYWORDS, response_format: "json" },
+    { signal },
+  );
+  return out.text ?? "";
+}
+
+/** A speech connection that reads given text aloud, or null without an API key. */
+export function openSpeechSession(signal?: AbortSignal) {
+  const key = apiKey();
+  return key ? openSpeech({ apiKey: key, signal }) : null;
+}

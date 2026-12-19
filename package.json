@@ -14,7 +14,7 @@
     "kb:evaluate": "node scripts/evaluate.mjs",
     "kb:ask": "node scripts/ask.mjs",
     "kb:evaluate-answers": "node scripts/evaluate-answers.mjs",
-    "lint": "biome lint app/api components/Assistant.tsx components/Chat.tsx components/AnswerText.tsx components/assistant.css lib/assistant components/Reveal.tsx scripts/browser.mjs scripts/blind.mjs scripts/recheck.mjs scripts/test/http.test.mjs"
+    "lint": "biome lint app/api components/Assistant.tsx components/Chat.tsx components/AnswerText.tsx components/VoiceCall.tsx components/assistant.css lib/assistant components/Reveal.tsx scripts/browser.mjs scripts/blind.mjs scripts/recheck.mjs scripts/test/http.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",
