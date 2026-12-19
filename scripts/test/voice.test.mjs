@@ -79,6 +79,14 @@ test("speech connection returns WAV audio and the voice's own transcript", async
   assert.equal(r.input[0].content[0].text, "Hello there.");
 });
 
+test("a speech connection that never opens gives up within the time it was given", async () => {
+  const ws = { addEventListener() {}, removeEventListener() {}, send() {}, close() {} };
+  const speech = openSpeech({ apiKey: "k", connect: () => ws });
+  const t0 = Date.now();
+  await assert.rejects(speech.speak("Hello there.", { limitMs: 60 }), /timed out/);
+  assert.ok(Date.now() - t0 < 1000);
+});
+
 const audioBlob = (type = "audio/webm", size = 4000) => new Blob([new Uint8Array(size)], { type });
 function voiceReq(fields = {}, headers = {}) {
   const form = new FormData();
@@ -112,36 +120,132 @@ function fakeVoice(transcript = (t) => t) {
 }
 
 describe("POST /api/voice", () => {
-  test("answers a spoken question with the checked reply and its voiced summary", async () => {
+  test("answers a spoken question: what was heard, then the checked reply, then its voiced summary", async () => {
     const asked = [];
     const v = fakeVoice();
     const post = voiceHandler({
       transcribe: async () => "  What is Wesal? ",
-      ask: async (q, history) => {
-        asked.push([q, history]);
+      ask: async (q, history, _signal, budget) => {
+        asked.push([q, history, budget]);
         return answered;
       },
       speech: v.speech,
     });
     const res = await post(voiceReq({ history: JSON.stringify([{ role: "user", content: "Hi" }]) }));
     assert.equal(res.status, 200);
-    const [heard, final] = await events(res);
+    const [heard, reply, audio, ...rest] = await events(res);
     assert.deepEqual(heard, { type: "heard", text: "What is Wesal?" });
-    assert.deepEqual(asked, [["What is Wesal?", [{ role: "user", content: "Hi" }]]]);
-    assert.equal(final.type, "final");
-    assert.equal(final.reply.answer, answered.public.answer);
-    assert.deepEqual(final.reply.links, [], "unsafe links are dropped as in the chat");
-    assert.equal(final.spoken, "Wesal is a wedding hall booking platform.");
-    assert.equal(Buffer.from(final.audio, "base64").subarray(0, 4).toString(), "RIFF");
+    assert.deepEqual(asked, [["What is Wesal?", [{ role: "user", content: "Hi" }], 38000]]);
+    assert.equal(reply.type, "reply");
+    assert.equal(reply.reply.answer, answered.public.answer);
+    assert.deepEqual(reply.reply.links, [], "unsafe links are dropped as in the chat");
+    assert.equal(reply.spoken, "Wesal is a wedding hall booking platform.");
+    assert.equal(audio.type, "audio");
+    assert.equal(Buffer.from(audio.audio, "base64").subarray(0, 4).toString(), "RIFF");
+    assert.deepEqual(rest, []);
   });
 
   test("audio that does not say the given text is not sent", async () => {
     const v = fakeVoice(() => "Wesal was built in 2019 with Python.");
     const post = voiceHandler({ transcribe: async () => "What is Wesal?", ask: async () => answered, speech: v.speech });
-    const [, final] = await events(await post(voiceReq()));
-    assert.equal(final.audio, null);
-    assert.equal(final.reply.answer, answered.public.answer);
+    const all = await events(await post(voiceReq()));
+    assert.deepEqual(all.map((e) => e.type), ["heard", "reply"]);
+    assert.equal(all[1].reply.answer, answered.public.answer);
     assert.equal(v.spoken.length, 2, "one retry");
+  });
+
+  test("everything fits in the request's time: a slow transcription leaves the answer less, the voice gets what is left", async () => {
+    let t = 0;
+    const budgets = [];
+    const limits = [];
+    const post = voiceHandler(
+      {
+        transcribe: async () => {
+          t += 20000; // a slow transcription
+          return "What is Wesal?";
+        },
+        ask: async (_q, _h, _s, budget) => {
+          budgets.push(budget);
+          t += 24000;
+          return answered;
+        },
+        speech: () => ({
+          speak: async (text, { limitMs }) => {
+            limits.push(limitMs);
+            return { wav: wavFromPcm(Buffer.alloc(96)), transcript: text };
+          },
+          close() {},
+        }),
+      },
+      { now: () => t },
+    );
+    const all = await events(await post(voiceReq()));
+    assert.deepEqual(all.map((e) => e.type), ["heard", "reply", "audio"]);
+    assert.deepEqual(budgets, [50000 - 20000 - 6000], "the answer's budget keeps a reserve before the request's limit");
+    assert.deepEqual(limits, [50000 - 20000 - 24000 - 1500], "the voice gets only what is left");
+  });
+
+  test("when the answer used the time up, the reply is sent and no voice is attempted", async () => {
+    let t = 0;
+    const v = fakeVoice();
+    const post = voiceHandler(
+      {
+        transcribe: async () => "What is Wesal?",
+        ask: async () => {
+          t += 47000;
+          return answered;
+        },
+        speech: v.speech,
+      },
+      { now: () => t },
+    );
+    const all = await events(await post(voiceReq()));
+    assert.deepEqual(all.map((e) => e.type), ["heard", "reply"]);
+    assert.equal(v.spoken.length, 0);
+  });
+
+  test("a slow voice is backed up by a second one, and the first checked recording is sent", async () => {
+    const opened = [];
+    const logs = [];
+    const post = voiceHandler(
+      {
+        transcribe: async () => "What is Wesal?",
+        ask: async () => answered,
+        speech: () => {
+          const n = opened.push("open");
+          return {
+            // The first voice hangs until its time is up; the second answers at once.
+            speak: (text, { limitMs }) =>
+              n === 1
+                ? new Promise((_, reject) => setTimeout(() => reject(new Error("speech timed out")), Math.min(limitMs, 300)))
+                : Promise.resolve({ wav: wavFromPcm(Buffer.alloc(96)), transcript: text }),
+            close() {
+              opened.push(`close${n}`);
+            },
+          };
+        },
+      },
+      { speechHedgeMs: 20, log: (e) => logs.push(e) },
+    );
+    const all = await events(await post(voiceReq()));
+    assert.deepEqual(all.map((e) => e.type), ["heard", "reply", "audio"]);
+    assert.equal(logs.at(-1).voiced, "hedge");
+    assert.ok(opened.includes("close1") && opened.includes("close2"), "both connections are closed");
+  });
+
+  test("a voice that fails or hangs never holds back the reply", async () => {
+    const post = voiceHandler({
+      transcribe: async () => "What is Wesal?",
+      ask: async () => answered,
+      speech: () => ({
+        speak: async () => {
+          throw new Error("speech timed out");
+        },
+        close() {},
+      }),
+    });
+    const all = await events(await post(voiceReq()));
+    assert.deepEqual(all.map((e) => e.type), ["heard", "reply"]);
   });
 
   test("silence or noise is not sent to the assistant", async () => {

@@ -7,6 +7,8 @@ import Buddy from "./Buddy";
 import type { AssistantPublicResponse, ChatRequest } from "@/lib/assistant/types";
 
 type Phase = "starting" | "listening" | "hearing" | "thinking" | "speaking" | "muted" | "failed";
+type Clip = "retry" | "busy" | "unheard";
+const clipFor = (status: number): Clip => (status === 429 ? "busy" : status === 422 ? "unheard" : "retry");
 export type VoiceTurn = { reply?: AssistantPublicResponse; error?: string; heard?: string };
 
 const MIME = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"];
@@ -14,6 +16,33 @@ const SILENCE_MS = 1100; // a pause this long ends the question
 const MIN_SPEECH_MS = 350;
 const MAX_QUESTION_MS = 30000;
 const IDLE_RESTART_MS = 20000; // no speech for this long: start a fresh recording so nothing old is sent
+const VOICE_WAIT_MS = 9000; // longest wait for the server's recording once the answer is on screen
+
+// The call speaks with a man's voice. The server's recordings use one; when the browser's own voice has to read, a male
+// voice is chosen by its name (the platforms do not report a voice's gender).
+const MALE = /\b(majed|maged|tarik|naayf|hamed|shakir|omar|bassel|daniel|aaron|arthur|alex|fred|tom|evan|nathan|gordon|reed|rishi|oliver|david|mark|guy|ryan|andrew|brian|christopher|eric|roger|steffan|william|thomas|james|male)\b/i;
+const FEMALE = /\b(samantha|karen|moira|tessa|victoria|allison|ava|susan|zira|hazel|laila|mariam|salma|zariyah|amina|hoda|aria|jenny|michelle|sonia|libby|emma|serena|fiona|kate|nicky|female)\b/i;
+function maleVoice(lang: string) {
+  const voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
+  const score = (v: SpeechSynthesisVoice) => (MALE.test(v.name) ? 4 : 0) - (FEMALE.test(v.name) ? 4 : 0) + (v.localService ? 1 : 0);
+  return voices.sort((a, b) => score(b) - score(a))[0];
+}
+
+/** The first lines of a written answer, as plain speech (for a reply that came without a spoken summary). */
+function opening(answer: string, lang: string) {
+  // Lines with a link, an address or a number (the contact list) are shown, never read out.
+  const lines = answer
+    .split("\n")
+    .filter((l) => !/\]\(|https?:|@|\+?\d[\d\s-]{6,}/.test(l))
+    .map((l) => l.replace(/[*_`#>|]/g, "").replace(/^\s*(?:[-•]|\d+[.)])\s*/, "").replace(/[:：]\s*$/, ".").trim())
+    .filter(Boolean);
+  let out = "";
+  for (const l of lines) {
+    if (out && out.length + l.length > 260) break;
+    out += (out ? " " : "") + l;
+  }
+  return `${out.slice(0, 320)} ${lang === "ar" ? "التفاصيل على الشاشة." : "The details are on your screen."}`;
+}
 
 export default function VoiceCall({
   locale,
@@ -39,7 +68,7 @@ export default function VoiceCall({
   const [phase, setPhase] = useState<Phase>("starting");
   const [note, setNote] = useState("");
   const [level, setLevel] = useState(0);
-  const live = useRef({ phase: "starting" as Phase });
+  const live = useRef({ phase: "starting" as Phase, since: 0 });
   const parts = useRef<{
     stream?: MediaStream;
     ctx?: AudioContext;
@@ -49,6 +78,8 @@ export default function VoiceCall({
     audio?: HTMLAudioElement;
     request?: AbortController;
     timer?: ReturnType<typeof setInterval>;
+    /** Ends a recording or the browser's voice that never reports finishing. */
+    guard?: ReturnType<typeof setTimeout>;
     url?: string;
     /** Stops the answer being spoken and listens again (the visitor's "stop" button). */
     interrupt?: () => void;
@@ -58,6 +89,7 @@ export default function VoiceCall({
   props.current = { history, session, begin, finish };
 
   const go = (p: Phase) => {
+    if (live.current.phase !== p) live.current.since = performance.now();
     live.current.phase = p;
     setPhase(p);
   };
@@ -83,6 +115,7 @@ export default function VoiceCall({
     // The mic is not listened to while the answer plays (laptop speakers would be heard as a new question), and for a
     // moment after it ends, while the echo dies away.
     let deafUntil = 0;
+    let resumedAt = 0;
 
     const mime = () => (typeof MediaRecorder !== "undefined" ? MIME.find((m) => MediaRecorder.isTypeSupported(m)) : undefined);
 
@@ -127,21 +160,84 @@ export default function VoiceCall({
       record();
     }
     function stopAudio() {
+      clearTimeout(P.guard);
       if (P.audio) {
         P.audio.pause();
         P.audio.onended = null;
+        P.audio.onerror = null;
+        P.audio.onloadedmetadata = null;
       }
-      if (typeof speechSynthesis !== "undefined" && speechSynthesis.speaking) speechSynthesis.cancel();
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
       if (P.url) URL.revokeObjectURL(P.url);
       P.url = undefined;
     }
+    /** Plays a recording, then `after` once: when it ends, fails, or (a stalled player) its time has clearly passed. */
     function play(src: string, after?: () => void) {
       const a = P.audio;
       if (!a) return after?.();
       stopAudio();
+      let done = false;
+      const once = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(P.guard);
+        after?.();
+      };
       a.src = src;
-      a.onended = () => after?.();
-      a.play().catch(() => after?.());
+      a.onended = once;
+      a.onerror = once;
+      a.onloadedmetadata = () => {
+        clearTimeout(P.guard);
+        if (Number.isFinite(a.duration)) P.guard = setTimeout(once, a.duration * 1000 + 4000);
+      };
+      P.guard = setTimeout(once, 45000);
+      a.play().catch(once);
+    }
+    /**
+     * The browser's own voice reads the text when the server sent no recording. Sentence by sentence (some browsers cut
+     * one long utterance short), in the reply's language even without a matching voice, and with a time limit: on
+     * iPhones the voice can stay silent without ever reporting that it finished, and the call must not wait forever.
+     */
+    function sayAloud(text: string, lang: string, after: () => void) {
+      if (typeof speechSynthesis === "undefined" || !text.trim()) return after();
+      stopAudio();
+      const voice = maleVoice(lang);
+      // No voice known to be a man's on this device: the one there is reads a little lower.
+      const pitch = voice && MALE.test(voice.name) ? 1 : 0.8;
+      const parts = text.match(/[^.!?؟\n]+[.!?؟]*/g)?.map((t) => t.trim()).filter(Boolean) ?? [text];
+      let done = false;
+      const once = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(P.guard);
+        after();
+      };
+      parts.forEach((part, i) => {
+        const u = new SpeechSynthesisUtterance(part);
+        if (voice) u.voice = voice;
+        u.lang = voice?.lang ?? (lang === "ar" ? "ar-SA" : "en-US");
+        u.pitch = pitch;
+        if (i === parts.length - 1) u.onend = once;
+        u.onerror = once;
+        speechSynthesis.speak(u);
+      });
+      P.guard = setTimeout(once, 4000 + text.length * 110);
+    }
+
+    /**
+     * The question as text, through the chat: used when the voice request was cut off after the words were heard.
+     * Returns the reply, or the server's own error message; throws only when the connection fails again.
+     */
+    async function askByText(text: string, signal: AbortSignal): Promise<[VoiceTurn, Clip]> {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json", "X-Chat-Session": props.current.session() },
+        body: JSON.stringify({ message: text, history: props.current.history(), locale } satisfies ChatRequest),
+        signal,
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && typeof body?.answer === "string" && Array.isArray(body.links)) return [{ heard: text, reply: body }, "retry"];
+      return [{ heard: text, error: typeof body?.error === "string" ? body.error : label("تعذّر الرد الآن.", "Couldn’t respond right now.") }, clipFor(res.status)];
     }
 
     async function ask(blob: Blob) {
@@ -150,7 +246,8 @@ export default function VoiceCall({
       play(`/audio/thinking-${locale}.wav`);
       const request = new AbortController();
       P.request = request;
-      const timer = setTimeout(() => request.abort(), 62000);
+      // The server always answers within a minute; this only covers a connection that hangs without closing.
+      const timer = setTimeout(() => request.abort(), 75000);
       const form = new FormData();
       form.append("audio", blob, "question");
       form.append("history", JSON.stringify(props.current.history()));
@@ -158,38 +255,73 @@ export default function VoiceCall({
       let turn: VoiceTurn = {};
       let audio: string | null = null;
       let spoken = "";
+      // Errors are said by recordings in the same voice as the answers: "couldn't hear you", "too many", "try again".
+      let clip: Clip = "retry";
       try {
-        const res = await fetch("/api/voice", { method: "POST", body: form, headers: { "X-Chat-Session": props.current.session() }, signal: request.signal });
-        if (!res.ok || !res.body) {
-          const body = await res.json().catch(() => ({}));
-          turn.error = typeof body.error === "string" ? body.error : label("تعذّر الرد الآن.", "Couldn’t respond right now.");
-        } else {
-          const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-          let buffer = "";
-          for (;;) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += value;
-            let end = buffer.indexOf("\n");
-            while (end >= 0) {
-              const event = JSON.parse(buffer.slice(0, end));
-              buffer = buffer.slice(end + 1);
-              if (event.type === "heard" && typeof event.text === "string") {
-                turn.heard = event.text;
-                props.current.finish(id, { heard: event.text });
-              } else if (event.type === "final" && typeof event.reply?.answer === "string" && Array.isArray(event.reply.links)) {
-                turn.reply = event.reply;
-                audio = typeof event.audio === "string" ? event.audio : null;
-                spoken = typeof event.spoken === "string" ? event.spoken : "";
-              } else if (event.type === "error") turn.error = String(event.error ?? "");
-              end = buffer.indexOf("\n");
+        try {
+          const res = await fetch("/api/voice", { method: "POST", body: form, headers: { "X-Chat-Session": props.current.session() }, signal: request.signal });
+          if (!res.ok || !res.body) {
+            const body = await res.json().catch(() => ({}));
+            turn.error = typeof body.error === "string" ? body.error : label("تعذّر الرد الآن.", "Couldn’t respond right now.");
+            clip = clipFor(res.status);
+          } else {
+            const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+            let voiceWait: ReturnType<typeof setTimeout> | undefined;
+            let buffer = "";
+            for (;;) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += value;
+              let end = buffer.indexOf("\n");
+              while (end >= 0) {
+                const event = JSON.parse(buffer.slice(0, end));
+                buffer = buffer.slice(end + 1);
+                if (event.type === "heard" && typeof event.text === "string") {
+                  turn.heard = event.text;
+                  props.current.finish(id, { heard: event.text });
+                } else if ((event.type === "reply" || event.type === "final") && typeof event.reply?.answer === "string" && Array.isArray(event.reply.links)) {
+                  // The answer is shown as soon as it exists; its voice follows.
+                  turn = { ...turn, reply: event.reply, error: undefined };
+                  spoken = typeof event.spoken === "string" ? event.spoken : "";
+                  if (typeof event.audio === "string") audio = event.audio;
+                  if (!state.closed) props.current.finish(id, turn);
+                  // The recording usually follows within seconds; when it is late, the browser's voice reads instead
+                  // of keeping the visitor waiting in silence.
+                  if (!audio) voiceWait = setTimeout(() => void reader.cancel().catch(() => {}), VOICE_WAIT_MS);
+                } else if (event.type === "audio" && typeof event.audio === "string") {
+                  audio = event.audio;
+                  clearTimeout(voiceWait);
+                }
+                else if (event.type === "error") {
+                  turn.error = String(event.error ?? "");
+                  clip = clipFor(Number(event.status));
+                }
+                end = buffer.indexOf("\n");
+              }
             }
+            clearTimeout(voiceWait);
+            if (!turn.reply && !turn.error) throw Error("cut off");
           }
-          if (!turn.reply && !turn.error) turn.error = label("تعذّر الرد الآن.", "Couldn’t respond right now.");
+        } catch {
+          if (state.closed) return;
+          if (P.request !== request) {
+            // The visitor pressed stop before the answer came.
+            if (!turn.reply) props.current.finish(id, { ...turn, error: label("توقّف هذا السؤال.", "This question was stopped.") });
+            return;
+          }
+          // Cut off after the answer arrived: only its recording is missing, and the browser's voice reads it instead.
+          // Cut off before, with the words already heard: the same question is asked once more, as text.
+          if (!turn.reply && turn.heard) {
+            setNote(label("لحظة، بكمّل…", "One moment…"));
+            try {
+              [turn, clip] = await askByText(turn.heard, request.signal);
+            } catch {
+              if (state.closed) return;
+              if (P.request !== request) return props.current.finish(id, { ...turn, error: label("توقّف هذا السؤال.", "This question was stopped.") });
+              turn = { ...turn, error: label("تعذّر الاتصال بالمساعد.", "The assistant couldn’t connect.") };
+            }
+          } else if (!turn.reply) turn = { ...turn, error: label("تعذّر الاتصال بالمساعد.", "The assistant couldn’t connect.") };
         }
-      } catch {
-        if (state.closed) return;
-        turn = { ...turn, error: label("تعذّر الاتصال بالمساعد.", "The assistant couldn’t connect.") };
       } finally {
         clearTimeout(timer);
         if (P.request === request) P.request = undefined;
@@ -197,41 +329,30 @@ export default function VoiceCall({
       if (state.closed) return;
       props.current.finish(id, turn);
       if (state.phase === "muted") return stopAudio();
+      if (state.phase !== "thinking") return; // the visitor pressed stop meanwhile
       const after = () => {
         if (state.phase === "speaking") setTimeout(() => state.phase === "speaking" && listen(), 400);
       };
+      go("speaking");
+      setNote("");
       if (audio) {
         const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0));
         const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
-        go("speaking");
-        setNote("");
         play(url, after);
         P.url = url;
         return;
       }
-      // No recorded voice from the server: the browser's own voice reads the same summary, so the call still answers aloud.
-      const lang = turn.reply?.language ?? locale;
-      const voice = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) : undefined;
-      const say = spoken || (turn.reply ? "" : (turn.error ?? ""));
-      if (say && voice) {
-        stopAudio();
-        const u = new SpeechSynthesisUtterance(say);
-        u.voice = voice;
-        u.lang = voice.lang;
-        u.onend = after;
-        u.onerror = after;
-        go("speaking");
-        setNote("");
-        speechSynthesis.speak(u);
-        return;
-      }
-      stopAudio();
-      setNote(turn.reply ? label("الجواب مكتوب بالشات.", "The answer is in the chat.") : (turn.error ?? ""));
-      listen();
+      if (!turn.reply) return play(`/audio/${clip}-${locale}.wav`, after);
+      // No recording from the server: the browser's own voice reads the same summary, so the call always answers
+      // aloud. A reply without a summary (the text chat's) is read from its opening lines.
+      const lang = turn.reply.language ?? locale;
+      sayAloud(spoken || opening(turn.reply.answer, lang), lang, after);
     }
     P.interrupt = () => {
       if (state.phase !== "speaking" && state.phase !== "thinking") return;
-      P.request?.abort();
+      const request = P.request;
+      P.request = undefined;
+      request?.abort();
       stopAudio();
       listen();
     };
@@ -248,6 +369,21 @@ export default function VoiceCall({
       const now = performance.now();
       setLevel(Math.min(1, rms / Math.max(floor * 6, 0.05)));
       const phase = state.phase;
+      // A phone can suspend the audio input (a notification, another app's sound); it is resumed, or nothing is heard.
+      if (P.ctx && P.ctx.state !== "running" && now - resumedAt > 2000) {
+        resumedAt = now;
+        void P.ctx.resume().catch(() => {});
+      }
+      // Last resort: no phase may hold the call for good, whatever the network or the browser's voice does.
+      const held = now - live.current.since;
+      if ((phase === "thinking" && held > 90000) || (phase === "speaking" && held > 60000) || (phase === "hearing" && held > MAX_QUESTION_MS + 5000)) {
+        const request = P.request;
+        P.request = undefined;
+        request?.abort();
+        stopAudio();
+        listen();
+        return;
+      }
       if ((phase === "listening" || phase === "hearing") && now >= deafUntil) {
         const loud = rms > Math.max(floor * 3, 0.012);
         if (!loud && !speechSince) floor = floor * 0.98 + rms * 0.02;

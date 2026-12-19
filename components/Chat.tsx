@@ -171,6 +171,12 @@ export default function Chat({
     audio.preload = "auto";
     audio.src = SILENCE;
     void audio.play().catch(() => {});
+    // iPhones also let the page's own voice speak later only if it first spoke inside a tap: a silent word, now.
+    if (typeof speechSynthesis !== "undefined") {
+      const hush = new SpeechSynthesisUtterance(" ");
+      hush.volume = 0;
+      speechSynthesis.speak(hush);
+    }
     setCall(audio);
   }
   function endCall() {

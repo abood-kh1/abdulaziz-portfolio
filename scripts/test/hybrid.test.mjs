@@ -434,3 +434,16 @@ describe("skills questions in Arabic", () => {
     assert.ok(r.evidence.some((e) => e.docId.startsWith("04")), "Technical Skills is among the evidence");
   });
 });
+
+describe("graduate or student", () => {
+  test("\"هل عبد العزيز خريج ام طالب؟\" reaches the education document, in both languages", async () => {
+    for (const q of ["هل عبد العزيز خريج ام طالب؟", "هل هو خريج؟", "لسا طالب؟", "متى اتخرج؟", "Is he a graduate or still a student?"]) {
+      assert.ok(analyzeQuery(q).concepts.includes("education"), q);
+    }
+    for (const q of ["هل عبد العزيز خريج ام طالب؟", "Is Abdulaziz a graduate or a student?"]) {
+      const r = await retrieveEvidence({ query: q, index: loadIndex(INDEX_PATH), config: { mode: "lexical" } });
+      assert.notEqual(r.status, "insufficient", q);
+      assert.ok(r.evidence.some((e) => e.docId.startsWith("02")), `${q}: Education is among the evidence`);
+    }
+  });
+});

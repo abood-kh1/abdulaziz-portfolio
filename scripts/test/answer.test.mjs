@@ -47,6 +47,21 @@ describe("routing (deterministic, no model call)", () => {
     for (const g of ["شكراً", "thanks a lot".replace(" a lot", ""), "يعطيك العافية"]) assert.equal(greetingKind(normalizeForMatch(g)), "thanks", g);
     for (const q of ["مرحبا، مين عبد العزيز؟", "hi, what is Wesal?"]) assert.equal(greetingKind(normalizeForMatch(q)), null, q);
   });
+  test("regards for Abdulaziz and goodbyes are kind words, not questions", async () => {
+    // As typed, and as speech-to-text writes it ("شكراً لك، بلّغ…").
+    for (const q of ["شكرا الك بلغ عبد العزيز تحياتي", "شكرا الك، بلغ عبد العزيز تحياتي", "شكراً لك، بلّغ عبد العزيز تحياتي.", "شكراً إلك، بلّغ عبدالعزيز تحياتي", "مشكور، سلّم على عبد العزيز", "شكراً عندك، بنة عبد العزيز تحياتي.", "بلغه تحياتي", "سلملي عليه", "سلملي على عبد العزيز", "تحياتي لعبد العزيز", "وصل تحياتي لعبد العزيز وشكرا كتير", "Thanks, give him my regards!", "please send my regards to Abdulaziz"])
+      assert.equal(greetingKind(normalizeForMatch(q)), "regards", q);
+    for (const q of ["شكراً لك", "شكرا ليك", "شكرا كتير الك"]) assert.equal(greetingKind(normalizeForMatch(q)), "thanks", q);
+    for (const q of ["مع السلامة", "شكرا ومع السلامة", "bye", "Thank you so much, bye!"]) assert.equal(greetingKind(normalizeForMatch(q)), "farewell", q);
+    for (const q of ["بلغ عبد العزيز انو بدي اشتغل معه", "كيف بقدر ابعتله تحياتي؟", "شكرا، شو مشاريعه؟", "please"]) assert.equal(greetingKind(normalizeForMatch(q)), null, q);
+    const r = await ask("شكرا الك بلغ عبد العزيز تحياتي", mockGen(new Error("no call")));
+    assert.equal(r.public.status, "GREETING");
+    assert.match(r.public.answer, /ما بقدر أوصّل رسائل/, "it does not pretend to deliver the message");
+    assert.ok(r.public.links.some((l) => l.href.startsWith("mailto:")), "a way to send the regards directly");
+    const bye = await ask("Thanks, bye!", mockGen(new Error("no call")));
+    assert.equal(bye.public.status, "GREETING");
+    assert.match(bye.public.answer, /Take care/);
+  });
   test("contact requests, including a specific channel; project questions that mention email are not contact requests", () => {
     assert.deepEqual(contactRequest(normalizeForMatch("كيف ممكن أتواصل مع عبد العزيز؟")), []);
     assert.deepEqual(contactRequest(normalizeForMatch("What's his email?")), ["email"]);
@@ -342,5 +357,76 @@ describe("formatting slips are not grounding failures", () => {
     const r = await ask("What is Wesal?", gen);
     assert.equal(r.public.status, "ANSWERED");
     assert.doesNotMatch(r.public.answer, /\bE\d\b/);
+  });
+  const withUncited = (req) => {
+    if (req.schema !== GENERATION_SCHEMA) return { supported: true, issue: "" };
+    const label = req.messages[1].content.match(/label="(E\d+)"/)[1];
+    return {
+      status: "ANSWERED",
+      answer: "Wesal is a wedding hall booking platform.",
+      claims: [
+        { text: "I am Abdulaziz's assistant.", evidence: [] },
+        { text: "Wesal is a wedding hall booking platform.", evidence: [label] },
+      ],
+      unavailable: [],
+      include_contact: false,
+    };
+  };
+  test("a claim without an evidence label (\"I'm his assistant\") is dropped when the review checks the whole answer", async () => {
+    const gen = mockGen(withUncited);
+    gen.audit = true;
+    const r = await ask("What is Wesal?", gen);
+    assert.equal(r.public.status, "ANSWERED");
+    assert.equal(r.internal.uncitedClaims, 1);
+    assert.equal(gen.calls.length, 2, "one answer, one review, no repair");
+  });
+  test("without the review, a claim without evidence still fails the answer", async () => {
+    const r = await ask("What is Wesal?", mockGen(withUncited));
+    assert.equal(r.public.status, "INSUFFICIENT_EVIDENCE");
+    assert.equal(r.internal.reason, "INVALID_OUTPUT");
+  });
+});
+
+describe("time budget (requests the platform stops after a fixed time)", () => {
+  const failing = (req) =>
+    req.schema === GENERATION_SCHEMA
+      ? { status: "ANSWERED", answer: "Wesal is the most successful platform on the market.", claims: [{ text: "x", evidence: ["E1"] }], unavailable: [], include_contact: false }
+      : { supported: false, issue: "unsupported comparison" };
+  test("each model call gets only the time left", async () => {
+    let t = 0;
+    const gen = mockGen((req) => {
+      t += 10000;
+      return failing(req);
+    });
+    gen.audit = true;
+    let tick = 0;
+    await ask("What is Wesal?", gen, { budgetMs: 30000, now: () => t + 0.37 * tick++ }); // clocks report fractions
+    assert.ok(gen.calls.every((c) => c.timeoutMs <= ANSWER_CONFIG.timeoutMs && c.timeoutMs >= 1500));
+    assert.ok(gen.calls.every((c) => Number.isInteger(c.timeoutMs)), "the OpenAI client accepts whole milliseconds only");
+    assert.ok(gen.calls[1].timeoutMs <= 20000, "the review gets what the answer left");
+  });
+  test("a repair that no longer fits is skipped and a safe reply comes back in time", async () => {
+    let t = 0;
+    const gen = mockGen((req) => {
+      t += 10000;
+      return failing(req);
+    });
+    gen.audit = true;
+    const r = await ask("What is Wesal?", gen, { budgetMs: 30000, now: () => t });
+    assert.equal(gen.calls.length, 2, "answer and review only");
+    assert.equal(r.internal.budgetSkipped, "repair");
+    assert.equal(r.public.status, "INSUFFICIENT_EVIDENCE");
+    assert.doesNotMatch(r.public.answer, /most successful/);
+  });
+  test("with time to spare the repair still runs; without a budget nothing changes", async () => {
+    const gen = mockGen(failing);
+    gen.audit = true;
+    await ask("What is Wesal?", gen, { budgetMs: 60000 });
+    assert.equal(gen.calls.length, 4);
+    const plain = mockGen(failing);
+    plain.audit = true;
+    await ask("What is Wesal?", plain);
+    assert.equal(plain.calls.length, 4);
+    assert.ok(plain.calls.every((c) => c.timeoutMs === undefined));
   });
 });
