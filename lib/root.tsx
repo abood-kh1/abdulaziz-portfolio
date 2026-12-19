@@ -1,3 +1,4 @@
+import Assistant from "@/components/Assistant";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { arabic, display } from "@/app/fonts";
@@ -38,6 +39,7 @@ export function RootShell({ locale, children }: { locale: Locale; children: Reac
       </head>
       <body className="min-h-screen font-sans" style={fontVars}>
         {children}
+        <Assistant locale={locale}/>
       </body>
     </html>
   );

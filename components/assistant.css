@@ -1,0 +1,255 @@
+.ak-launch,
+.ak-chat {
+  --accent: rgb(var(--primary));
+  --ink: rgb(var(--fg));
+  --paper: rgb(var(--card));
+  --edge: rgb(var(--line));
+  --quiet: rgb(var(--muted));
+  --hint: rgb(var(--primary-text));
+  --wash: rgb(var(--surface));
+  font: inherit;
+  color: var(--ink);
+  position: fixed;
+  inset: auto 24px 24px auto;
+  z-index: 75;
+}
+.ak-launch:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: rgb(var(--on-primary));
+  box-shadow: 0 8px 30px #00190740;
+  transition: transform 0.2s;
+}
+.ak-launch svg + svg {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  background: var(--accent);
+}
+.ak-launch:hover {
+  transform: translateY(-3px);
+}
+.ak-chat {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  width: min(418px, 95vw);
+  height: min(654px, calc(var(--vh, 100dvh) - 48px));
+  max-width: none;
+  max-height: none;
+  box-shadow: 0 22px 90px #0004;
+  overflow: hidden;
+}
+.ak-chat[open] {
+  animation: ak-in 0.2s ease-out;
+}
+.ak-chat::backdrop {
+  background: #02140936;
+}
+.ak-inner {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ak-chat header,
+.ak-compose,
+.ak-thinking,
+.ak-link,
+.ak-chat .ak-retry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ak-chat header {
+  padding: 16px;
+  border-bottom: 1px solid var(--edge);
+  gap: 5px;
+}
+.ak-chat header div {
+  flex: 1;
+  line-height: 1.4;
+}
+.ak-chat small {
+  display: block;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.ak-mark,
+.ak-chat button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 13px;
+}
+.ak-mark {
+  background: rgb(var(--tint));
+  color: var(--hint);
+  margin-inline-end: 6px;
+}
+.ak-chat button:hover,
+.ak-link:hover {
+  background: var(--wash);
+  color: var(--hint);
+}
+.ak-chat button:focus-visible,
+.ak-launch:focus-visible,
+.ak-link:focus-visible,
+.ak-compose:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ak-log {
+  padding: 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.ak-start h2 {
+  font-weight: 700;
+  font-size: 24px;
+  margin-block: 12px 6px;
+}
+.ak-start p {
+  color: var(--quiet);
+  margin-bottom: 22px;
+}
+.ak-start button,
+.ak-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px;
+  margin: 9px 0;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  text-align: start;
+  color: var(--hint);
+  font-weight: 600;
+}
+[dir="rtl"] .ak-start svg {
+  transform: scaleX(-1);
+}
+.ak-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+  white-space: pre-wrap;
+}
+.ak-q {
+  align-self: flex-end;
+  max-width: 88%;
+  background: var(--accent);
+  color: rgb(var(--on-primary));
+  padding: 9px 15px;
+  border-radius: 18px 18px 4px 18px;
+}
+.ak-answer {
+  unicode-bidi: plaintext;
+}
+.ak-link span {
+  flex: 1;
+  min-width: 0;
+}
+.ak-link bdi {
+  display: block;
+  font-weight: 400;
+  color: var(--quiet);
+  font-size: 13px;
+  text-align: match-parent;
+}
+.ak-thinking,
+.ak-retry {
+  color: var(--hint);
+  font-weight: 600;
+}
+.ak-thinking svg {
+  animation: ak-in 0.9s alternate infinite;
+}
+.ak-chat footer {
+  padding: 10px 17px 14px;
+  text-align: center;
+}
+.ak-compose {
+  border-radius: 18px;
+  background: var(--wash);
+  padding: 7px;
+  margin-bottom: 8px;
+  border: 1px solid var(--edge);
+}
+.ak-compose textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  font-size: 16px;
+  background: none;
+  border: 0;
+  outline: none;
+  padding: 0 6px;
+  color: var(--ink);
+  line-height: 24px;
+}
+.ak-compose button {
+  background: var(--accent);
+  color: rgb(var(--on-primary));
+}
+.ak-compose button:disabled {
+  background: var(--edge);
+  color: var(--quiet);
+}
+@keyframes ak-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 600px), (max-height: 490px) {
+  .ak-chat {
+    inset: var(--offset, 0) auto auto 0;
+    height: var(--vh, 100dvh);
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+  .ak-launch {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .ak-log {
+    padding: 16px;
+  }
+  .ak-chat header {
+    padding: 10px;
+  }
+  .ak-chat footer {
+    padding: 6px 12px;
+  }
+  .ak-start h2 {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ak-chat[open],
+  .ak-thinking svg,
+  .ak-launch {
+    animation: none;
+    transition: none;
+  }
+}

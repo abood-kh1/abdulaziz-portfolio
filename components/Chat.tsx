@@ -1,0 +1,319 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  AtSign,
+  Code2,
+  CornerDownRight,
+  ExternalLink,
+  Mail,
+  MessageCircle,
+  Minus,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  Square,
+  UserRound,
+} from "lucide-react";
+import type { AssistantPublicResponse, AssistantLink } from "@/lib/assistant/types";
+
+type Row = { q: string; reply?: AssistantPublicResponse; error?: string };
+const icons = {
+  email: Mail,
+  linkedin: UserRound,
+  github: Code2,
+  whatsapp: MessageCircle,
+  website: ExternalLink,
+};
+function Card({ link }: { link: AssistantLink }) {
+  const Icon = icons[link.kind] ?? AtSign;
+  if (!/^(https:\/\/|mailto:)/i.test(link.href)) return null;
+  return (
+    <a className="ak-link" href={link.href} target="_blank" rel="noopener noreferrer nofollow">
+      <Icon size={18} />
+      <span>
+        {link.label}
+        <bdi dir="ltr">{link.text}</bdi>
+      </span>
+      <ArrowUpRight size={15} />
+    </a>
+  );
+}
+function Reply({ reply: r }: { reply: AssistantPublicResponse }) {
+  const text = r.answer
+    .replace(/^- .*?: \[[^\]]*\]\([^\n]*\)$/gm, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*/g, "")
+    .trim();
+  return (
+    <div className="ak-answer" lang={r.language} dir={r.language === "ar" ? "rtl" : "ltr"}>
+      {text}
+      {r.links.map((link) => (
+        <Card key={link.href} link={link} />
+      ))}
+    </div>
+  );
+}
+
+export default function Chat({
+  locale,
+  open,
+  close,
+}: {
+  locale: "ar" | "en";
+  open: boolean;
+  close: () => void;
+}) {
+  const ar = locale === "ar";
+  const label = (a: string, b: string) => (ar ? a : b);
+  const session = useRef("");
+  const modal = useRef<HTMLDialogElement>(null),
+    input = useRef<HTMLTextAreaElement>(null),
+    log = useRef<HTMLDivElement>(null);
+  const task = useRef<AbortController | null>(null);
+  const [rows, set] = useState<(Row & { id: string })[]>([]),
+    [draft, write] = useState(""),
+    [pending, busy] = useState(false);
+  const title = label("مساعد عبد العزيز", "Abdulaziz’s Assistant");
+  useEffect(() => {
+    const d = modal.current;
+    if (!d) return;
+    if (!open) {
+      d.close();
+      return;
+    }
+    d.showModal();
+    const vv = window.visualViewport;
+    const fit = () => {
+      d.style.setProperty("--vh", (vv?.height ?? innerHeight) + "px");
+      d.style.setProperty("--offset", (vv?.offsetTop ?? 0) + "px");
+    };
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (matchMedia("(pointer:fine)").matches) input.current?.focus();
+    return () => {
+      document.body.style.overflow = old;
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      d.close();
+    };
+  }, [open]);
+  useEffect(() => () => task.current?.abort(), []);
+  useEffect(() => {
+    const box = input.current;
+    if (!box || !open) return;
+    box.value = draft;
+    box.style.height = "auto";
+    box.style.height = Math.min(box.scrollHeight, 110) + "px";
+  }, [draft, open]);
+  useEffect(() => {
+    if (open && log.current && (rows.length || pending)) log.current.scrollTop = log.current.scrollHeight;
+  }, [rows, open, pending]);
+  function stop() {
+    task.current?.abort();
+    task.current = null;
+    busy(false);
+  }
+  function reset() {
+    stop();
+    set([]);
+    write("");
+    input.current?.focus();
+  }
+  async function send(value: string, retry = false) {
+    const q = value.trim();
+    if (!q || task.current || q.length > 1000) return;
+    const controller = new AbortController();
+    task.current = controller;
+    const base = retry ? rows.slice(0, -1) : rows;
+    const history = base
+      .filter((x) => x.reply)
+      .slice(-8)
+      .map((x) => ({ role: "user", content: x.q }));
+    const id = crypto.randomUUID();
+    const update = (row: Row) => set([...base, { ...row, id }]);
+    update({ q });
+    busy(true);
+    if (!retry) write("");
+    const timer = setTimeout(() => controller.abort(), 56000);
+    try {
+      session.current ||= crypto.randomUUID();
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Chat-Session": session.current },
+        body: JSON.stringify({ message: q, history, locale }),
+        signal: controller.signal,
+      });
+      const reply = await res.json();
+      if (task.current !== controller) return;
+      if (!res.ok) {
+        update({
+          q,
+          error:
+            res.status === 429
+              ? label("طلبات كثيرة. انتظر قليلاً.", "Too many messages. Please wait a moment.")
+              : res.status === 400
+                ? label("تحقق من سؤالك.", "Check your question.")
+                : label("تعذّر الرد الآن.", "Couldn’t respond right now."),
+        });
+        return;
+      }
+      if (typeof reply.answer !== "string" || !Array.isArray(reply.links)) throw Error();
+      update({ q, reply });
+    } catch {
+      if (task.current === controller)
+        update({ q, error: label("تعذّر الاتصال بالمساعد.", "The assistant couldn’t connect.") });
+    } finally {
+      clearTimeout(timer);
+      if (task.current === controller) {
+        task.current = null;
+        busy(false);
+      }
+    }
+  }
+  const suggestions = ar
+    ? ["مين عبد العزيز؟", "شو خبراته العملية؟", "احكيلي عن مشاريعه", "كيف ممكن أتواصل معه؟"]
+    : [
+        "Who is Abdulaziz?",
+        "What’s his work experience?",
+        "Explore his AI projects",
+        "How can I contact him?",
+      ];
+  return (
+    <dialog
+      className="ak-chat"
+      ref={modal}
+      aria-labelledby="ak-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
+      <div className="ak-inner">
+        <header>
+          <span className="ak-mark">
+            <Sparkles size={21} />
+          </span>
+          <div>
+            <strong id="ak-title">{title}</strong>
+            <small>{label("مساعد الذكاء الاصطناعي", "AI portfolio assistant")}</small>
+          </div>
+          <button
+            type="button"
+            aria-label={label("محادثة جديدة", "New conversation")}
+            title={label("محادثة جديدة", "New conversation")}
+            onClick={reset}
+          >
+            <Plus />
+          </button>
+          <button type="button" aria-label={label("تصغير", "Minimize")} onClick={close}>
+            <Minus />
+          </button>
+        </header>
+        <div className="ak-log" ref={log} role="log" aria-live="polite">
+          {!rows.length && (
+            <div className="ak-start">
+              <h2>{label("أهلًا وسهلًا!", "Hi, welcome!")}</h2>
+              <p>
+                {label(
+                  "أنا مساعد عبد العزيز. بقدر أعرّفك على خبراته ومهاراته ومشاريعه، أو أوصلك فيه مباشرة.",
+                  "I’m Abdulaziz’s AI assistant. Explore his work, skills and projects, or get in touch with him directly.",
+                )}
+              </p>
+              {suggestions.map((s) => (
+                <button type="button" key={s} onClick={() => send(s)}>
+                  {s}
+                  <CornerDownRight size={16} />
+                </button>
+              ))}
+            </div>
+          )}
+          {rows.map(({ q, reply, error, id }, i) => (
+            <div key={id} className="ak-turn">
+              <div className="ak-q" dir="auto">
+                {q}
+              </div>
+              {reply && <Reply reply={reply} />}
+              {error && (
+                <div role="alert">
+                  {error}{" "}
+                  {i === rows.length - 1 && (
+                    <button type="button" className="ak-retry" onClick={() => send(q, true)}>
+                      <RotateCcw size={15} />
+                      {label("حاول مجدداً", "Retry")}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+          {pending && (
+            <div className="ak-thinking">
+              <Sparkles size={16} />
+              {label("براجع المعلومات…", "Checking the details…")}
+            </div>
+          )}
+        </div>
+        <footer>
+          <div className="ak-compose">
+            <textarea
+              rows={1}
+              ref={input}
+              value={draft}
+              maxLength={1000}
+              dir="auto"
+              aria-label={label("سؤالك", "Your question")}
+              placeholder={label("اكتب سؤالك…", "Ask a question…")}
+              onChange={(e) => write(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  matchMedia("(pointer:fine)").matches
+                ) {
+                  e.preventDefault();
+                  send(draft);
+                }
+              }}
+            />
+            {pending ? (
+              <button
+                type="button"
+                aria-label={label("إيقاف", "Stop")}
+                onClick={() => {
+                  stop();
+                  set(rows.slice(0, -1));
+                  write(rows.at(-1)?.q ?? "");
+                }}
+              >
+                <Square size={16} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!draft.trim()}
+                aria-label={label("إرسال", "Send")}
+                onClick={() => send(draft)}
+              >
+                <ArrowUp />
+              </button>
+            )}
+          </div>
+          <small>
+            {draft.length > 850
+              ? draft.length + "/1000"
+              : label(
+                  "قد يخطئ المساعد. تأكد من التفاصيل المهمة.",
+                  "AI can make mistakes. Verify important details.",
+                )}
+          </small>
+        </footer>
+      </div>
+    </dialog>
+  );
+}

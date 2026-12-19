@@ -92,7 +92,7 @@ export default function Footer({ locale }: { locale: Locale }) {
       <a
         href="#home"
         aria-label={ui.backToTop[locale]}
-        className="fixed bottom-5 end-5 z-40 grid h-11 w-11 place-items-center rounded-full border border-primary/50 bg-card text-fg shadow-lg transition hover:bg-primary hover:text-on-primary"
+        className="fixed bottom-24 end-5 z-40 grid h-11 w-11 place-items-center rounded-full border border-primary/50 bg-card text-fg shadow-lg transition hover:bg-primary hover:text-on-primary"
       >
         <ArrowUp className="h-4 w-4" />
       </a>

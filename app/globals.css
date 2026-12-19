@@ -720,3 +720,7 @@ html[data-intro="done"] .intro {
 @media (prefers-reduced-motion: reduce) {
   .fade-in, .gallery-progress { animation: none; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-block { opacity: 1 !important; transform: none !important; }
+}

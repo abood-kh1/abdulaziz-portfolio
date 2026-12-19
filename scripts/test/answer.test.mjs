@@ -267,3 +267,18 @@ describe("regressions found by the first live evaluation", () => {
     assert.equal(r.internal.reason, "INVALID_OUTPUT");
   });
 });
+
+test("Wesal visitor AI follow-up stays public and switches topics", async () => {
+  const history = [{role:"user",content:"احكي عن وصال"}];
+  const follow = await ask("وهل فيه ذكاء اصطناعي؟", undefined, {history});
+  assert.match(follow.public.answer, /مبروك/);
+  const change = await ask("هل في SiteAware ذكاء اصطناعي؟", undefined, {history});
+  assert.doesNotMatch(change.public.answer, /مبروك/);
+});
+
+test("visitor help stays separate from private implementation and ambiguous subjects", async () => {
+  assert.match((await ask("كيف بيساعد مبروك باستكشاف الخدمات؟")).public.answer, /المصورين/);
+  assert.equal((await ask("هل مبروك مبني على RAG؟")).internal.reason, "PRIVATE_IMPLEMENTATION");
+  for (const q of ["وقديش استغرق هداك؟", "شو هو اسمه طيب؟", "How many did it have back then?"])
+    assert.equal((await ask(q)).public.status, "CLARIFICATION_REQUIRED");
+});
