@@ -14,7 +14,8 @@ export type AnswerLanguage = "ar" | "en";
 
 /** A link the frontend may render as clickable. Every href is server-built from trusted configuration or evidence. */
 export interface AssistantLink {
-  kind: "email" | "whatsapp" | "linkedin" | "github" | "website";
+  /** "portfolio" is an in-page anchor to a project card (`#project-…`); the others are absolute URLs. */
+  kind: "email" | "whatsapp" | "linkedin" | "github" | "website" | "portfolio";
   label: string;
   text: string;
   href: string;

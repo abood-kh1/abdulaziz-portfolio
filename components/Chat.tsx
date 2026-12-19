@@ -7,6 +7,7 @@ import {
   Code2,
   CornerDownRight,
   ExternalLink,
+  LayoutGrid,
   Mail,
   MessageCircle,
   Minus,
@@ -56,9 +57,33 @@ const icons = {
   github: Code2,
   whatsapp: MessageCircle,
   website: ExternalLink,
+  portfolio: LayoutGrid,
 };
-function Card({ link }: { link: AssistantLink }) {
+function Card({ link, leave }: { link: AssistantLink; leave: () => void }) {
   const Icon = icons[link.kind] ?? AtSign;
+  // A project's place in this portfolio: close the chat and let the Projects section scroll to the card.
+  if (link.kind === "portfolio") {
+    if (!/^#(?:project-[a-z0-9-]+|more-projects)$/.test(link.href)) return null;
+    return (
+      <a
+        className="ak-link"
+        href={link.href}
+        onClick={(e) => {
+          e.preventDefault();
+          leave();
+          if (location.hash !== link.href) history.pushState(null, "", link.href);
+          dispatchEvent(new HashChangeEvent("hashchange"));
+        }}
+      >
+        <Icon size={18} />
+        <span>
+          {link.label}
+          <bdi>{link.text}</bdi>
+        </span>
+        <CornerDownRight size={15} />
+      </a>
+    );
+  }
   if (!/^(https:\/\/|mailto:)/i.test(link.href)) return null;
   return (
     <a className="ak-link" href={link.href} target="_blank" rel="noopener noreferrer nofollow">
@@ -71,7 +96,7 @@ function Card({ link }: { link: AssistantLink }) {
     </a>
   );
 }
-function Reply({ reply: r }: { reply: AssistantPublicResponse }) {
+function Reply({ reply: r, leave }: { reply: AssistantPublicResponse; leave: () => void }) {
   const text = r.answer
     .replace(/^- .*?: \[[^\]]*\]\([^\n]*\)$/gm, "")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -81,7 +106,7 @@ function Reply({ reply: r }: { reply: AssistantPublicResponse }) {
     <div className="ak-answer" lang={r.language} dir={r.language === "ar" ? "rtl" : "ltr"}>
       {text}
       {r.links.map((link) => (
-        <Card key={link.href} link={link} />
+        <Card key={link.href} link={link} leave={leave} />
       ))}
     </div>
   );
@@ -315,7 +340,7 @@ export default function Chat({
                   {lead.text}
                 </div>
               )}
-              {reply && <Reply reply={reply} />}
+              {reply && <Reply reply={reply} leave={close} />}
               {error && (
                 <div role="alert">
                   {error}{" "}

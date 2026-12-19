@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, Images, Plus, Users } from "lucide-react";
 import {
   moreProjects,
@@ -146,7 +146,7 @@ function ProjectCard({
   const flip = index % 2 === 1;
 
   return (
-    <article className="card group overflow-hidden p-4 sm:p-6">
+    <article id={`project-${project.id}`} className="card group scroll-mt-24 overflow-hidden p-4 sm:p-6">
       <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
         <div className={flip ? "lg:order-2" : ""}>
           <Visual project={project} locale={locale} onOpen={(i) => onOpen(shotsOf(project, locale), i)} />
@@ -249,6 +249,27 @@ export default function Projects({ locale }: { locale: Locale }) {
   const extra = moreProjects.filter(match);
   const extraVisible = showMore || main.length === 0;
 
+  // Links such as "#project-wesal" (from the assistant or shared) show the card even when it is filtered out or
+  // inside the collapsed "More projects" list, then scroll to it.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const go = () => {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      const id = hash.startsWith("project-") ? hash.slice(8) : hash === "more-projects" ? "" : null;
+      if (id === null) return;
+      setFilter("all");
+      if (id === "" || moreProjects.some((p) => p.id === id)) setShowMore(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    };
+    go();
+    addEventListener("hashchange", go);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("hashchange", go);
+    };
+  }, []);
+
   return (
     <section id="projects" className="relative border-t border-line/60 py-24">
       <div className="container-x">
@@ -290,7 +311,7 @@ export default function Projects({ locale }: { locale: Locale }) {
         </div>
 
         {extra.length > 0 ? (
-          <div className="mt-8">
+          <div id="more-projects" className="mt-8 scroll-mt-24">
             {main.length > 0 ? (
               <button
                 type="button"
@@ -305,7 +326,7 @@ export default function Projects({ locale }: { locale: Locale }) {
             {extraVisible ? (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {extra.map((p) => (
-                  <article key={p.id} className="card h-full p-5">
+                  <article key={p.id} id={`project-${p.id}`} className="card h-full scroll-mt-24 p-5">
                     <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary-text rtl:font-sans rtl:text-xs rtl:tracking-normal">
                       {p.kicker[locale]}
                     </p>

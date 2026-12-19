@@ -184,7 +184,7 @@ describe("grounded generation (mocked model)", () => {
     const r = await ask("Is there a Wesal demo link?", gen);
     assert.doesNotMatch(r.public.answer, /fake@evil\.com|evil\.example/);
     assert.ok(r.public.links.some((l) => l.href === "https://wesal-platform-alpha.vercel.app/"));
-    assert.ok(r.public.links.every((l) => /^(mailto:aboodkh1313@gmail\.com|https:\/\/(wa\.me\/970567581412|www\.linkedin\.com\/in\/abdulaziz-khazendar-526285375|github\.com\/abood-kh1|wesal-platform-alpha\.vercel\.app\/|dr-solution\.onrender\.com\/|github\.com\/abood-kh1\/Agent-Prompt-Architect))$/.test(l.href)), "only approved links");
+    assert.ok(r.public.links.every((l) => /^(#project-wesal|mailto:aboodkh1313@gmail\.com|https:\/\/(wa\.me\/970567581412|www\.linkedin\.com\/in\/abdulaziz-khazendar-526285375|github\.com\/abood-kh1|wesal-platform-alpha\.vercel\.app\/|dr-solution\.onrender\.com\/|github\.com\/abood-kh1\/Agent-Prompt-Architect))$/.test(l.href)), "only approved links");
     assert.ok(r.public.links.some((l) => l.kind === "email"), "a removed model-written contact is replaced by trusted links");
   });
   test("evidence labels, chunk IDs and paths never reach the visitor", () => {
