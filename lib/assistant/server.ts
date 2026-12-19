@@ -80,11 +80,23 @@ export async function transcribeAudio(audio: Blob, type: string, signal?: AbortS
   transcriptionClient ??= new OpenAI({ apiKey: key, maxRetries: 1, timeout: 20000 });
   const ext = type.split("/")[1]?.replace(/^x-/, "").replace("mpeg", "mp3").replace("mp4", "m4a") || "webm";
   const file = await toFile(Buffer.from(await audio.arrayBuffer()), `question.${ext}`, { type });
-  const out = await transcriptionClient.audio.transcriptions.create(
-    { file, model: VOICE_CONFIG.transcribeModel, languages: ["ar", "en"], keywords: TRANSCRIPTION_KEYWORDS, response_format: "json" },
-    { signal },
-  );
-  return out.text ?? "";
+  try {
+    const out = await transcriptionClient.audio.transcriptions.create(
+      { file, model: VOICE_CONFIG.transcribeModel, languages: ["ar", "en"], keywords: TRANSCRIPTION_KEYWORDS, response_format: "json" },
+      { signal },
+    );
+    return out.text ?? "";
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    console.warn("[voice] transcription failed, trying the fallback model:", (e as { status?: number })?.status ?? "", String((e as Error)?.message ?? e).slice(0, 300));
+    // A second model with a plain prompt, in case the first rejects this recording or is unavailable.
+    const again = await toFile(Buffer.from(await audio.arrayBuffer()), `question.${ext}`, { type });
+    const out = await transcriptionClient.audio.transcriptions.create(
+      { file: again, model: VOICE_CONFIG.fallbackTranscribeModel, prompt: `Names: ${TRANSCRIPTION_KEYWORDS.slice(0, 20).join(", ")}.`, response_format: "json" },
+      { signal },
+    );
+    return out.text ?? "";
+  }
 }
 
 /** A speech connection that reads given text aloud, or null without an API key. */

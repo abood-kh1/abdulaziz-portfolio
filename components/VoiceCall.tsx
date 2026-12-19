@@ -2,7 +2,7 @@
 // Call mode for the chat: the visitor speaks, the same grounded assistant answers, and a short summary is read aloud.
 // One question at a time: listen → (silence) → send → "let me check" → play the answer → listen again.
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, PhoneOff } from "lucide-react";
+import { Mic, MicOff, PhoneOff, Square } from "lucide-react";
 import Buddy from "./Buddy";
 import type { AssistantPublicResponse, ChatRequest } from "@/lib/assistant/types";
 
@@ -50,6 +50,8 @@ export default function VoiceCall({
     request?: AbortController;
     timer?: ReturnType<typeof setInterval>;
     url?: string;
+    /** Stops the answer being spoken and listens again (the visitor's "stop" button). */
+    interrupt?: () => void;
   }>({ chunks: [] });
   // The callbacks change on every render of the chat; the loop reads the latest ones.
   const props = useRef({ history, session, begin, finish });
@@ -78,8 +80,9 @@ export default function VoiceCall({
     let speechSince = 0;
     let lastVoice = 0;
     let recordingSince = 0;
-    let loudSince = 0;
-    let lastLoud = 0;
+    // The mic is not listened to while the answer plays (laptop speakers would be heard as a new question), and for a
+    // moment after it ends, while the echo dies away.
+    let deafUntil = 0;
 
     const mime = () => (typeof MediaRecorder !== "undefined" ? MIME.find((m) => MediaRecorder.isTypeSupported(m)) : undefined);
 
@@ -120,6 +123,7 @@ export default function VoiceCall({
       if (state.closed) return;
       go("listening");
       setNote("");
+      deafUntil = performance.now() + 350;
       record();
     }
     function stopAudio() {
@@ -127,6 +131,7 @@ export default function VoiceCall({
         P.audio.pause();
         P.audio.onended = null;
       }
+      if (typeof speechSynthesis !== "undefined" && speechSynthesis.speaking) speechSynthesis.cancel();
       if (P.url) URL.revokeObjectURL(P.url);
       P.url = undefined;
     }
@@ -152,6 +157,7 @@ export default function VoiceCall({
       form.append("locale", locale);
       let turn: VoiceTurn = {};
       let audio: string | null = null;
+      let spoken = "";
       try {
         const res = await fetch("/api/voice", { method: "POST", body: form, headers: { "X-Chat-Session": props.current.session() }, signal: request.signal });
         if (!res.ok || !res.body) {
@@ -174,6 +180,7 @@ export default function VoiceCall({
               } else if (event.type === "final" && typeof event.reply?.answer === "string" && Array.isArray(event.reply.links)) {
                 turn.reply = event.reply;
                 audio = typeof event.audio === "string" ? event.audio : null;
+                spoken = typeof event.spoken === "string" ? event.spoken : "";
               } else if (event.type === "error") turn.error = String(event.error ?? "");
               end = buffer.indexOf("\n");
             }
@@ -189,24 +196,45 @@ export default function VoiceCall({
       }
       if (state.closed) return;
       props.current.finish(id, turn);
-      if (!audio) {
-        stopAudio();
-        if (turn.reply) setNote(label("الجواب مكتوب بالشات.", "The answer is in the chat."));
-        else setNote(turn.error ?? "");
-        return state.phase === "muted" ? undefined : listen();
+      if (state.phase === "muted") return stopAudio();
+      const after = () => {
+        if (state.phase === "speaking") setTimeout(() => state.phase === "speaking" && listen(), 400);
+      };
+      if (audio) {
+        const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+        go("speaking");
+        setNote("");
+        play(url, after);
+        P.url = url;
+        return;
       }
-      const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
-      if (state.phase === "muted") return;
-      go("speaking");
-      setNote("");
-      play(url, () => {
-        if (state.phase === "speaking") listen();
-      });
-      P.url = url;
-      // While the answer plays, the mic keeps listening so the visitor can interrupt.
-      record();
+      // No recorded voice from the server: the browser's own voice reads the same summary, so the call still answers aloud.
+      const lang = turn.reply?.language ?? locale;
+      const voice = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) : undefined;
+      const say = spoken || (turn.reply ? "" : (turn.error ?? ""));
+      if (say && voice) {
+        stopAudio();
+        const u = new SpeechSynthesisUtterance(say);
+        u.voice = voice;
+        u.lang = voice.lang;
+        u.onend = after;
+        u.onerror = after;
+        go("speaking");
+        setNote("");
+        speechSynthesis.speak(u);
+        return;
+      }
+      stopAudio();
+      setNote(turn.reply ? label("الجواب مكتوب بالشات.", "The answer is in the chat.") : (turn.error ?? ""));
+      listen();
     }
+    P.interrupt = () => {
+      if (state.phase !== "speaking" && state.phase !== "thinking") return;
+      P.request?.abort();
+      stopAudio();
+      listen();
+    };
 
     function tick() {
       if (state.closed) return;
@@ -220,7 +248,7 @@ export default function VoiceCall({
       const now = performance.now();
       setLevel(Math.min(1, rms / Math.max(floor * 6, 0.05)));
       const phase = state.phase;
-      if (phase === "listening" || phase === "hearing") {
+      if ((phase === "listening" || phase === "hearing") && now >= deafUntil) {
         const loud = rms > Math.max(floor * 3, 0.012);
         if (!loud && !speechSince) floor = floor * 0.98 + rms * 0.02;
         if (loud) {
@@ -240,25 +268,13 @@ export default function VoiceCall({
         } else if (!speechSince && now - recordingSince > IDLE_RESTART_MS) {
           stopRecorder().then(() => state.phase === "listening" && record());
         }
-      } else if (phase === "speaking") {
-        // The visitor talks over the answer: louder than the echo of the speaker, for a moment.
-        // Speech dips between syllables; only a pause of more than a quarter second resets the count.
-        if (rms > Math.max(floor * 8, 0.05)) {
-          loudSince ||= now;
-          lastLoud = now;
-          if (now - loudSince > 350) {
-            loudSince = 0;
-            stopAudio();
-            go("hearing");
-            speechSince = now - 350;
-            lastVoice = now;
-          }
-        } else if (now - lastLoud > 250) loudSince = 0;
       }
     }
 
     (async () => {
       P.audio = player;
+      // Chrome lists its voices only after a first call; the fallback voice must be ready when an answer arrives.
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.getVoices();
       try {
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw Error("unsupported");
         P.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -275,6 +291,7 @@ export default function VoiceCall({
         // A timer, not animation frames: those stop when the tab is in the background, and the call goes on there.
         P.timer = setInterval(tick, 50);
       } catch (e) {
+        console.warn("[call] could not start:", e);
         go("failed");
         setNote(
           (e as Error)?.message === "unsupported"
@@ -303,6 +320,7 @@ export default function VoiceCall({
     for (const t of P.stream?.getAudioTracks() ?? []) t.enabled = muted;
     if (!muted) {
       P.audio?.pause();
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
       try {
         if (P.recorder && P.recorder.state !== "inactive") {
           P.recorder.onstop = null;
@@ -328,7 +346,7 @@ export default function VoiceCall({
     listening: label("بسمعك… احكي سؤالك", "Listening… ask your question"),
     hearing: label("بسمعك…", "Listening…"),
     thinking: label("خليني أشوف…", "Let me check…"),
-    speaking: label("بحكي… احكي لتقاطعني", "Speaking… talk to interrupt"),
+    speaking: label("بحكي… اضغط ⏹ لتقاطعني", "Speaking… tap ⏹ to interrupt"),
     muted: label("المايك مكتوم", "Microphone muted"),
     failed: label("المكالمة ما اشتغلت", "The call couldn’t start"),
   };
@@ -342,6 +360,17 @@ export default function VoiceCall({
         {note && <small>{note}</small>}
       </div>
       <div className="ak-call-actions">
+        {(phase === "speaking" || phase === "thinking") && (
+          <button
+            type="button"
+            className="ak-call-stop"
+            aria-label={label("أوقف وخليني أحكي", "Stop and let me talk")}
+            title={label("أوقف وخليني أحكي", "Stop and let me talk")}
+            onClick={() => parts.current.interrupt?.()}
+          >
+            <Square size={18} />
+          </button>
+        )}
         {phase !== "failed" && (
           <button
             type="button"

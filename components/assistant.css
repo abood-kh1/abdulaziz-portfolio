@@ -632,3 +632,6 @@
     transition: none;
   }
 }
+.ak-chat .ak-call-actions .ak-call-stop {
+  color: var(--hint);
+}

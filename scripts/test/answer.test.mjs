@@ -175,7 +175,8 @@ describe("grounded generation (mocked model)", () => {
     const r1 = await ask("كم راتبه؟", limitationOnly);
     assert.equal(r1.public.status, "INSUFFICIENT_EVIDENCE");
     assert.ok(r1.public.links.some((l) => l.kind === "email"), "contact links added by the server");
-    const partial = mockGen({ status: "ANSWERED", answer: "SiteAware uses PostgreSQL with pgvector. Its user count is not available.", claims: [{ text: "SiteAware uses PostgreSQL with pgvector", evidence: ["E1", "E2", "E3", "E4"] }], unavailable: ["user count"], include_contact: false });
+    // A compound question: the evidence of both parts is merged, so the claim cites every block it was given.
+    const partial = mockGen((req) => ({ status: "ANSWERED", answer: "SiteAware uses PostgreSQL with pgvector. Its user count is not available.", claims: [{ text: "SiteAware uses PostgreSQL with pgvector", evidence: [...req.messages[1].content.matchAll(/label="(E\d+)"/g)].map((m) => m[1]) }], unavailable: ["user count"], include_contact: false }));
     const r2 = await ask("What database does SiteAware use and how many users does it have?", partial);
     assert.equal(r2.public.status, "PARTIALLY_ANSWERED");
   });
