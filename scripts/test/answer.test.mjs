@@ -326,3 +326,20 @@ describe("evidence titles count as evidence", () => {
     assert.deepEqual(checkGrounding(out, evidence).violations, []);
   });
 });
+
+describe("formatting slips are not grounding failures", () => {
+  test("an English plural of a stated term is supported", () => {
+    const evidence = new Map([["E1", "AI Engineering › Focus\nLLM integration and RAG."]]);
+    const out = { answer: "He integrates LLMs.", claims: [{ text: "He integrates LLMs.", evidence: ["E1"] }] };
+    assert.deepEqual(checkGrounding(out, evidence).violations, []);
+  });
+  test("evidence labels written into the answer text are removed before the checks", async () => {
+    const gen = mockGen((req) => {
+      const label = req.messages[1].content.match(/label="(E\d+)"/)[1];
+      return { status: "ANSWERED", answer: `Wesal is a wedding hall booking platform (${label}, E2).`, claims: [{ text: "Wesal is a wedding hall booking platform.", evidence: [label] }], unavailable: [], include_contact: false };
+    });
+    const r = await ask("What is Wesal?", gen);
+    assert.equal(r.public.status, "ANSWERED");
+    assert.doesNotMatch(r.public.answer, /\bE\d\b/);
+  });
+});

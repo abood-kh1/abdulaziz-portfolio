@@ -423,3 +423,14 @@ describe("evaluation dataset and metrics", () => {
     assert.ok(ndcgAt(c, ranked, 3, ideal) < 1);
   });
 });
+
+describe("skills questions in Arabic", () => {
+  test("\"احكيلي عن مهاراته\" is a portfolio question that reaches the technical skills document", async () => {
+    for (const q of ["احكيلي عن مهاراته", "شو مهارات عبد العزيز؟", "What is he good at?"]) {
+      assert.ok(analyzeQuery(q).concepts.includes("skills"), q);
+    }
+    const r = await retrieveEvidence({ query: "احكيلي عن مهاراته", index: loadIndex(INDEX_PATH), config: { mode: "lexical" } });
+    assert.notEqual(r.status, "insufficient");
+    assert.ok(r.evidence.some((e) => e.docId.startsWith("04")), "Technical Skills is among the evidence");
+  });
+});
