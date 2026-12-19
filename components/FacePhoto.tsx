@@ -9,7 +9,7 @@ const crops = {
   // head and shoulders
   portrait: { x: 270, y: 110, size: 600 },
   // face only, for small avatars
-  avatar: { x: 390, y: 150, size: 360 },
+  avatar: { x: 320, y: 70, size: 480 },
 };
 
 export default function FacePhoto({
