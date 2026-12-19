@@ -9,6 +9,12 @@ const themeScript = `(function(){var d=document.documentElement;try{if(localStor
 export function buildMetadata(locale: Locale): Metadata {
   const title = `${profile.name[locale]} | ${profile.title[locale]}`;
   const description = profile.tagline[locale];
+  const image = {
+    url: "/images/og.png",
+    width: 1200,
+    height: 630,
+    alt: locale === "ar" ? "المساعد الذكي لعبدالعزيز الخزندار" : "Abdulaziz Al-Khazendar's AI assistant",
+  };
   return {
     title,
     description,
@@ -18,7 +24,9 @@ export function buildMetadata(locale: Locale): Metadata {
       description,
       type: "website",
       locale: locale === "ar" ? "ar_AR" : "en_US",
+      images: [image],
     },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
