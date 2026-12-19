@@ -18,6 +18,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Buddy from "./Buddy";
+import AnswerText, { linkHrefs } from "./AnswerText";
 import type { AssistantPublicResponse, AssistantLink, ChatRequest } from "@/lib/assistant/types";
 
 type Lead = { text: string; language: "ar" | "en" };
@@ -85,29 +86,36 @@ function Card({ link, leave }: { link: AssistantLink; leave: () => void }) {
     );
   }
   if (!/^(https:\/\/|mailto:)/i.test(link.href)) return null;
+  // A website card labelled with its own address shows it once.
+  const bare = (s: string) => s.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const sameAsLabel = bare(link.text) === bare(link.label);
   return (
     <a className="ak-link" href={link.href} target="_blank" rel="noopener noreferrer nofollow">
       <Icon size={18} />
       <span>
-        {link.label}
-        <bdi dir="ltr">{link.text}</bdi>
+        {sameAsLabel ? <bdi dir="ltr" className="ak-only">{link.label}</bdi> : link.label}
+        {!sameAsLabel && <bdi dir="ltr">{link.text}</bdi>}
       </span>
       <ArrowUpRight size={15} />
     </a>
   );
 }
 function Reply({ reply: r, leave }: { reply: AssistantPublicResponse; leave: () => void }) {
-  const text = r.answer
-    .replace(/^- .*?: \[[^\]]*\]\([^\n]*\)$/gm, "")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/\*\*/g, "")
-    .trim();
+  // Contact lines ("- Email: [..](mailto:..)") are shown as the link cards below, not twice.
+  const text = r.answer.replace(/^- .*?: \[[^\]]*\]\([^\n]*\)$/gm, "").trim();
+  // Approved website links already clickable inside the text are not repeated as cards.
+  const inText = linkHrefs(text);
+  const cards = r.links.filter((l) => !(l.kind === "website" && inText.has(l.href)));
   return (
     <div className="ak-answer" lang={r.language} dir={r.language === "ar" ? "rtl" : "ltr"}>
-      {text}
-      {r.links.map((link) => (
-        <Card key={link.href} link={link} leave={leave} />
-      ))}
+      <AnswerText text={text} allowed={new Set(r.links.map((l) => l.href))} />
+      {cards.length > 0 && (
+        <div className="ak-links">
+          {cards.map((link) => (
+            <Card key={link.href} link={link} leave={leave} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -337,7 +345,7 @@ export default function Chat({
                   lang={lead.language}
                   dir={lead.language === "ar" ? "rtl" : "ltr"}
                 >
-                  {lead.text}
+                  <AnswerText text={lead.text} />
                 </div>
               )}
               {reply && <Reply reply={reply} leave={close} />}
