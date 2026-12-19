@@ -16,7 +16,7 @@ import {
   Square,
   UserRound,
 } from "lucide-react";
-import type { AssistantPublicResponse, AssistantLink } from "@/lib/assistant/types";
+import type { AssistantPublicResponse, AssistantLink, ChatRequest } from "@/lib/assistant/types";
 
 type Row = { q: string; reply?: AssistantPublicResponse; error?: string };
 const icons = {
@@ -130,7 +130,7 @@ export default function Chat({
     const controller = new AbortController();
     task.current = controller;
     const base = retry ? rows.slice(0, -1) : rows;
-    const history = base
+    const history: ChatRequest["history"] = base
       .filter((x) => x.reply)
       .slice(-8)
       .map((x) => ({ role: "user", content: x.q }));
@@ -145,7 +145,7 @@ export default function Chat({
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Chat-Session": session.current },
-        body: JSON.stringify({ message: q, history, locale }),
+        body: JSON.stringify({ message: q, history, locale } satisfies ChatRequest),
         signal: controller.signal,
       });
       const reply = await res.json();

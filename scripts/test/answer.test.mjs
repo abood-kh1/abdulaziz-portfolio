@@ -115,6 +115,17 @@ describe("grounded generation (mocked model)", () => {
     const label = ev.match(/label="(E\d+)"[^>]*›[^>]*\n[^<]*PostgreSQL/)?.[1] ?? "E1";
     return { status: "ANSWERED", answer: "استخدم وصال **SQL Server** في البداية ثم **PostgreSQL**.", claims: [{ text: "Wesal used SQL Server then PostgreSQL", evidence: [label] }], unavailable: [], include_contact: false };
   };
+  test("a negative semantic verdict blocks an unsupported generalization even after repair", async () => {
+    const gen = mockGen((req) => req.schema === GENERATION_SCHEMA
+      ? { ...good(req), answer: good(req).answer + " وهو الأكثر نجاحاً في السوق." }
+      : { supported: false, issue: "unsupported comparison" });
+    gen.audit = true;
+    const r = await ask("شو قاعدة البيانات المستخدمة في وصال؟", gen);
+    assert.equal(gen.calls.length, 4);
+    assert.equal(r.public.status, "INSUFFICIENT_EVIDENCE");
+    assert.doesNotMatch(r.public.answer, /الأكثر/);
+    assert.ok(r.internal.grounding.violations.includes("SEMANTIC_MISMATCH"));
+  });
   test("one call, evidence-only prompt, history as context, structured schema", async () => {
     const gen = mockGen(good);
     const r = await ask("شو قاعدة البيانات المستخدمة فيه؟", gen, { history: [{ role: "user", content: "احكيلي عن وصال" }, { role: "assistant", content: "Wesal uses MongoDB (an assistant claim, not evidence)." }] });
@@ -281,4 +292,13 @@ test("visitor help stays separate from private implementation and ambiguous subj
   assert.equal((await ask("هل مبروك مبني على RAG؟")).internal.reason, "PRIVATE_IMPLEMENTATION");
   for (const q of ["وقديش استغرق هداك؟", "شو هو اسمه طيب؟", "How many did it have back then?"])
     assert.equal((await ask(q)).public.status, "CLARIFICATION_REQUIRED");
+});
+
+test("short identity suggestions remain available without the provider", async () => {
+  for (const [q, name] of [["مين عبد العزيز؟", "عبد العزيز الخزندار"], ["Who is Abdulaziz?", "Abdulaziz Khazendar"]]) {
+    const reply = await ask(q);
+    assert.equal(reply.public.status, "ANSWERED");
+    assert.ok(reply.public.answer.includes(name));
+    assert.ok(readFileSync(join(ROOT, "knowledge/knowledge-base/01-personal-profile.md"), "utf8").includes(name));
+  }
 });

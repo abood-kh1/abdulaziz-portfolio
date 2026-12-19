@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manual testing of grounded answers. Makes up to one embedding call and one or two generation calls (paid) per
+// Manual testing of grounded answers. Makes up to one embedding call and up to two drafts and two reviews (paid) per
 // question; greetings, contact requests and rejected questions use no generation call.
 //
 //   npm run kb:ask -- "مين عبد العزيز؟"

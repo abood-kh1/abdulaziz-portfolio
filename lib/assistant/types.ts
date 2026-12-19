@@ -91,3 +91,9 @@ export interface ConversationTurn {
   role: "user" | "assistant";
   content: string;
 }
+
+export interface ChatRequest {
+  message: string;
+  locale?: "ar" | "en";
+  history?: { role: "user"; content: string }[];
+}
