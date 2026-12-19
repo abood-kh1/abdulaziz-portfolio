@@ -307,3 +307,22 @@ test("short identity suggestions remain available without the provider", async (
     assert.ok(readFileSync(join(ROOT, "knowledge/knowledge-base/01-personal-profile.md"), "utf8").includes(name));
   }
 });
+
+describe("evidence titles count as evidence", () => {
+  test("a claim naming the project its cited block belongs to is grounded, even when the body omits the name", async () => {
+    const gen = mockGen((req) => {
+      const blocks = [...req.messages[1].content.matchAll(/<evidence label="(E\d+)" source="([^"]*)">\n([\s\S]*?)\n<\/evidence>/g)];
+      const block = blocks.find(([, , source, body]) => /SiteAware/.test(source) && !/siteaware/i.test(body));
+      assert.ok(block, "the index has a SiteAware block whose body does not name it");
+      return { status: "ANSWERED", answer: "SiteAware is his graduation project.", claims: [{ text: "SiteAware is his graduation project.", evidence: [block[1]] }], unavailable: [], include_contact: false };
+    });
+    const r = await ask("Tell me about his graduation project", gen);
+    assert.deepEqual(r.internal.grounding.violations, []);
+    assert.equal(r.public.status, "ANSWERED");
+  });
+  test("the generic word URL is not an unsupported technology", () => {
+    const evidence = new Map([["E1", "Wesal › Identity\nApproved demo: https://wesal-platform-alpha.vercel.app/"]]);
+    const out = { answer: "Wesal has a demo URL.", claims: [{ text: "Wesal has an approved demo URL.", evidence: ["E1"] }] };
+    assert.deepEqual(checkGrounding(out, evidence).violations, []);
+  });
+});
